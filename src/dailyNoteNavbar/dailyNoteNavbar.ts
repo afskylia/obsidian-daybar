@@ -138,14 +138,16 @@ export default class DailyNoteNavbar {
 
 	async openDateWithConfirm(date: moment.Moment, openType: FileOpenType) {
 		if (!getDailyNote(date, getAllDailyNotes())) {
-			const create = await confirm(
-				this.plugin.app,
-				"Create daily note?",
-				`File "${getDailyNotePath(date)}" does not exist. Would you like to create it?`,
-				"Create",
-			);
-			if (!create) {
-				return;
+			if (this.plugin.settings.confirmBeforeCreate) {
+				const create = await confirm(
+					this.plugin.app,
+					"Create daily note?",
+					`File "${getDailyNotePath(date)}" does not exist. Would you like to create it?`,
+					"Create",
+				);
+				if (!create) {
+					return;
+				}
 			}
 			this.closeCalendar();
 		}

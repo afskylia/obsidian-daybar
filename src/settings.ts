@@ -14,6 +14,7 @@ export interface DailyNoteNavbarSettings {
 	keepCalendarOpen: boolean;
 	highlightUnchecked: boolean;
 	uncheckedProperty: string;
+	confirmBeforeCreate: boolean;
 }
 
 /**
@@ -29,7 +30,8 @@ export const DEFAULT_SETTINGS: DailyNoteNavbarSettings = {
 	noteCount: 7,
 	keepCalendarOpen: true,
 	highlightUnchecked: false,
-	uncheckedProperty: "checked"
+	uncheckedProperty: "checked",
+	confirmBeforeCreate: true
 }
 
 /**
@@ -147,6 +149,17 @@ export class DailyNoteNavbarSettingTab extends PluginSettingTab {
 						this.plugin.rerenderNavbars();
 					}));
 		}
+
+		// Confirm before creating notes
+		new Setting(containerEl)
+			.setName('Confirm before creating a note')
+			.setDesc('Ask before creating a daily note when you click a day that has none. The right-click menu never asks.')
+			.addToggle(toggle => toggle
+				.setValue(this.plugin.settings.confirmBeforeCreate)
+				.onChange(async value => {
+					this.plugin.settings.confirmBeforeCreate = value;
+					await this.plugin.saveSettings();
+				}));
 
 		// Keep calendar open
 		new Setting(containerEl)
