@@ -1,4 +1,4 @@
-import { ButtonComponent, MarkdownView, Notice, Menu, moment, Keymap } from "obsidian";
+import { ButtonComponent, MarkdownView, Notice, Menu, moment, Keymap, TFile } from "obsidian";
 import { getAllDailyNotes, getDailyNote } from "obsidian-daily-notes-interface";
 import { getDatesInWeekByDate, getDateFromDailyNote } from "../utils"; 
 import { FileOpenType } from "../types"; 
@@ -9,7 +9,7 @@ import DailyNoteNavbarPlugin from "../main";
 export default class DailyNoteNavbar {
 	id: string;
 	date: moment.Moment;
-	weekOffset = 0;
+	pageOffset = 0;
 	plugin: DailyNoteNavbarPlugin;
 	containerEl: HTMLElement;
 	parentEl: HTMLElement;
@@ -18,7 +18,7 @@ export default class DailyNoteNavbar {
 	constructor(plugin: DailyNoteNavbarPlugin, id: string, view: MarkdownView, parentEl: HTMLElement, date: moment.Moment) {
 		this.id = id;
 		this.date = date;
-		this.weekOffset = 0;
+		this.pageOffset = 0;
 		this.plugin = plugin;
 		this.view = view;
 
@@ -40,20 +40,25 @@ export default class DailyNoteNavbar {
 		const fileDate = activeFile ? getDateFromDailyNote(activeFile) : null;
 		if (fileDate?.isValid() && fileDate.format("YYYY-MM-DD") !== this.date.format("YYYY-MM-DD")) {
 			this.date = fileDate;
-			this.weekOffset = 0;
+			this.pageOffset = 0;
 		}
 		this.containerEl.replaceChildren();
 
 		const currentDate = moment();
-		const dates = getDatesInWeekByDate(this.date.clone().add(this.weekOffset, "week"), this.plugin.settings.firstDayOfWeek);
+		const allDailyNotes = getAllDailyNotes();
+		const isCalendarWeek = this.plugin.settings.navbarMode === "Calendar week";
+		const { dates, canGoBack, canGoForward } = isCalendarWeek
+			? this.getCalendarWeekDates()
+			: this.getExistingNoteDates(allDailyNotes);
 
-		// Previous week button
+		// Previous page button
 		new ButtonComponent(this.containerEl)
 			.setClass("daily-note-navbar__change-week")
 			.setIcon("left-arrow")
-			.setTooltip("Previous week")
+			.setTooltip(isCalendarWeek ? "Previous week" : "Earlier notes")
+			.setDisabled(!canGoBack)
 			.onClick(() => {
-				this.weekOffset--;
+				this.pageOffset--;
 				this.rerender();
 			});
 
@@ -62,7 +67,7 @@ export default class DailyNoteNavbar {
 			const dateString = date.format("YYYY-MM-DD");
 			const isActive = this.date.format("YYYY-MM-DD") === dateString;
 			const isCurrent = currentDate.format("YYYY-MM-DD") === dateString;
-			const exists = getDailyNote(date, getAllDailyNotes());
+			const exists = getDailyNote(date, allDailyNotes);
 			const stateClass = isActive ? "daily-note-navbar__active" : exists ? "daily-note-navbar__default" : "daily-note-navbar__not-exists"; 
 
 			const button = new ButtonComponent(this.containerEl)
@@ -94,15 +99,44 @@ export default class DailyNoteNavbar {
 			});
 		}
 
-		// Next week button
+		// Next page button
 		new ButtonComponent(this.containerEl)
 			.setClass("daily-note-navbar__change-week")
 			.setIcon("right-arrow")
-			.setTooltip("Next week")
+			.setTooltip(isCalendarWeek ? "Next week" : "Later notes")
+			.setDisabled(!canGoForward)
 			.onClick(() => {
-				this.weekOffset++;
+				this.pageOffset++;
 				this.rerender();
 			});
+	}
+
+	getCalendarWeekDates() {
+		const dates = getDatesInWeekByDate(this.date.clone().add(this.pageOffset, "week"), this.plugin.settings.firstDayOfWeek);
+		return { dates, canGoBack: true, canGoForward: true };
+	}
+
+	/**
+	 * Gets a page of days that have a daily note, plus the open day and today.
+	 * Page 0 is centered on the open day, but never runs past the first or last note.
+	 */
+	getExistingNoteDates(allDailyNotes: Record<string, TFile>) {
+		const count = this.plugin.settings.noteCount;
+		const noteDays = Object.values(allDailyNotes).map(file => getDateFromDailyNote(file).format("YYYY-MM-DD"));
+		const openDay = this.date.format("YYYY-MM-DD");
+		const today = moment().format("YYYY-MM-DD");
+		const days = [...new Set([...noteDays, openDay, today])].sort();
+
+		const lastStart = Math.max(0, days.length - count);
+		const clampStart = (start: number) => Math.min(Math.max(start, 0), lastStart);
+		const centeredStart = clampStart(days.indexOf(openDay) - Math.floor(count / 2));
+		const start = clampStart(centeredStart + this.pageOffset * count);
+
+		return {
+			dates: days.slice(start, start + count).map(day => moment(day, "YYYY-MM-DD")),
+			canGoBack: start > 0,
+			canGoForward: start < lastStart,
+		};
 	}
 
 	createContextMenu(event: MouseEvent, date: moment.Moment) {

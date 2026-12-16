@@ -1,5 +1,5 @@
 import { App, PluginSettingTab, Setting } from "obsidian";
-import { FirstDayOfWeek, FIRST_DAY_OF_WEEK, FileOpenType, FILE_OPEN_TYPES } from "./types";
+import { FirstDayOfWeek, FIRST_DAY_OF_WEEK, FileOpenType, FILE_OPEN_TYPES, NavbarMode, NAVBAR_MODES } from "./types";
 import { toRecord } from "./utils";
 import DailyNoteBarPlugin from "./main";
 
@@ -9,6 +9,8 @@ export interface DailyNoteNavbarSettings {
 	firstDayOfWeek: FirstDayOfWeek;
 	defaultOpenType: FileOpenType;
 	setActive: boolean;
+	navbarMode: NavbarMode;
+	noteCount: number;
 }
 
 /**
@@ -19,7 +21,9 @@ export const DEFAULT_SETTINGS: DailyNoteNavbarSettings = {
 	tooltipDateFormat: "YYYY-MM-DD",
 	firstDayOfWeek: "Monday",
 	defaultOpenType: "Active",
-	setActive: true
+	setActive: true,
+	navbarMode: "Calendar week",
+	noteCount: 7
 }
 
 /**
@@ -81,6 +85,35 @@ export class DailyNoteNavbarSettingTab extends PluginSettingTab {
 					await this.plugin.saveSettings();
 					this.plugin.rerenderNavbars();
 				}));
+
+		// Navbar mode
+		new Setting(containerEl)
+			.setName('Navbar shows')
+			.setDesc('Calendar week: the week of the open note, with missing days greyed out. Existing notes: only days that have a daily note (plus today), across weeks.')
+			.addDropdown(dropdown => dropdown
+				.addOptions(toRecord(NAVBAR_MODES.map((item) => item)))
+				.setValue(this.plugin.settings.navbarMode)
+				.onChange(async (value: NavbarMode) => {
+					this.plugin.settings.navbarMode = value;
+					await this.plugin.saveSettings();
+					this.plugin.rerenderNavbars();
+					this.display();
+				}));
+
+		if (this.plugin.settings.navbarMode === "Existing notes") {
+			new Setting(containerEl)
+				.setName('Number of notes')
+				.setDesc('How many daily notes to show in the navbar.')
+				.addSlider(slider => slider
+					.setLimits(3, 15, 1)
+					.setDynamicTooltip()
+					.setValue(this.plugin.settings.noteCount)
+					.onChange(async value => {
+						this.plugin.settings.noteCount = value;
+						await this.plugin.saveSettings();
+						this.plugin.rerenderNavbars();
+					}));
+		}
 
 		// Set active
 		new Setting(containerEl)
