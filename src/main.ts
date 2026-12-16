@@ -83,6 +83,7 @@ export default class DailyNoteNavbarPlugin extends Plugin {
 			return;
 		}
 		navbar.closeCalendar();
+		navbar.calendarButtonEl.remove();
 		navbar.parentEl.removeChild(navbar.containerEl);
 		delete this.navbars[id];
 	}

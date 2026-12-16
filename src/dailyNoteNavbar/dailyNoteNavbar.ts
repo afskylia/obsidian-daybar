@@ -17,6 +17,7 @@ export default class DailyNoteNavbar {
 	parentEl: HTMLElement;
 	view: MarkdownView;
 	calendar: CalendarPopup | null = null;
+	calendarButtonEl: HTMLElement;
 
 	constructor(plugin: DailyNoteNavbarPlugin, id: string, view: MarkdownView, parentEl: HTMLElement, date: moment.Moment) {
 		this.id = id;
@@ -30,6 +31,14 @@ export default class DailyNoteNavbar {
 		this.containerEl.setAttribute("daily-note-navbar-id", this.id);
 		this.parentEl = parentEl;
 		this.parentEl.appendChild(this.containerEl);
+
+		this.calendarButtonEl = this.view.addAction("calendar", "Calendar", () => {
+			if (this.calendar) {
+				this.closeCalendar();
+			} else {
+				this.calendar = new CalendarPopup(this, this.calendarButtonEl);
+			}
+		});
 
 		// Remove navbar when view unloads
 		this.view.register(() => this.plugin.removeNavbar(this.id));
@@ -96,19 +105,6 @@ export default class DailyNoteNavbar {
 				this.pageOffset++;
 				this.rerender();
 			});
-
-		// Calendar button
-		const calendarButton = new ButtonComponent(this.containerEl)
-			.setClass("daily-note-navbar__change-week")
-			.setIcon("calendar")
-			.setTooltip("Calendar");
-		calendarButton.onClick(() => {
-			if (this.calendar) {
-				this.closeCalendar();
-			} else {
-				this.calendar = new CalendarPopup(this, calendarButton.buttonEl);
-			}
-		});
 	}
 
 	closeCalendar() {

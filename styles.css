@@ -34,7 +34,7 @@
 	margin-right: 0.3em;
 }
 /* When the header is too narrow for full labels, show only the day number */
-@container daily-note-navbar (max-width: 500px) {
+@container daily-note-navbar (max-width: 475px) {
 	.daily-note-navbar__date {
 		min-width: 26px;
 	}
