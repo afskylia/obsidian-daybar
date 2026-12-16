@@ -30,6 +30,9 @@
 .daily-note-navbar__date {
 	min-width: 54px;
 }
+.daily-note-navbar .daily-note-navbar__date--number-only {
+	min-width: 26px;
+}
 .daily-note-navbar__weekday {
 	margin-right: 0.3em;
 }

@@ -87,7 +87,11 @@ export default class DailyNoteNavbar {
 				.setClass("daily-note-navbar__date")
 				.setClass(stateClass)
 				.setTooltip(`${date.format(this.plugin.settings.tooltipDateFormat)}`);
-			button.buttonEl.createSpan({ cls: "daily-note-navbar__weekday", text: date.format(this.plugin.settings.dateFormat) });
+			if (this.plugin.settings.showWeekdays) {
+				button.buttonEl.createSpan({ cls: "daily-note-navbar__weekday", text: date.format("ddd") });
+			} else {
+				button.setClass("daily-note-navbar__date--number-only");
+			}
 			button.buttonEl.createSpan({ text: `${date.date()}` });
 			if (isCurrent) {
 				button.setClass("daily-note-navbar__current");

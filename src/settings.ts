@@ -4,7 +4,6 @@ import { toRecord } from "./utils";
 import DailyNoteBarPlugin from "./main";
 
 export interface DailyNoteNavbarSettings {
-	dateFormat: string;
 	tooltipDateFormat: string;
 	firstDayOfWeek: FirstDayOfWeek;
 	defaultOpenType: FileOpenType;
@@ -15,14 +14,14 @@ export interface DailyNoteNavbarSettings {
 	highlightUnchecked: boolean;
 	uncheckedProperty: string;
 	confirmBeforeCreate: boolean;
+	showWeekdays: boolean;
 }
 
 /**
  * The plugins default settings.
  */
 export const DEFAULT_SETTINGS: DailyNoteNavbarSettings = {
-	dateFormat: "ddd",
-	tooltipDateFormat: "YYYY-MM-DD",
+	tooltipDateFormat: "D MMMM YYYY",
 	firstDayOfWeek: "Monday",
 	defaultOpenType: "Active",
 	setActive: true,
@@ -31,7 +30,8 @@ export const DEFAULT_SETTINGS: DailyNoteNavbarSettings = {
 	keepCalendarOpen: true,
 	highlightUnchecked: false,
 	uncheckedProperty: "checked",
-	confirmBeforeCreate: true
+	confirmBeforeCreate: true,
+	showWeekdays: true
 }
 
 /**
@@ -49,18 +49,15 @@ export class DailyNoteNavbarSettingTab extends PluginSettingTab {
 		const { containerEl } = this;
 		containerEl.empty();
 
-		// Date format
+		// First day of week
 		new Setting(containerEl)
-			.setName('Date format')
-			.setDesc('Date format for the daily note bar.')
-			.addText(text => text
-				.setPlaceholder(DEFAULT_SETTINGS.dateFormat)
-				.setValue(this.plugin.settings.dateFormat)
-				.onChange(async (value) => {
-					if (value.trim() === "") {
-						value = DEFAULT_SETTINGS.dateFormat;
-					}
-					this.plugin.settings.dateFormat = value;
+			.setName('First day of week')
+			.setDesc('The first day of the week in the navbar and calendar.')
+			.addDropdown(dropdown => dropdown
+				.addOptions(toRecord(FIRST_DAY_OF_WEEK.map((item) => item)))
+				.setValue(this.plugin.settings.firstDayOfWeek)
+				.onChange(async (value: FirstDayOfWeek) => {
+					this.plugin.settings.firstDayOfWeek = value;
 					await this.plugin.saveSettings();
 					this.plugin.rerenderNavbars();
 				}));
@@ -68,7 +65,7 @@ export class DailyNoteNavbarSettingTab extends PluginSettingTab {
 		// Tooltip date format
 		new Setting(containerEl)
 			.setName('Tooltip date format')
-			.setDesc('Date format for tooltips.')
+			.setDesc('Format of the date shown when hovering a day in the navbar or calendar.')
 			.addText(text => text
 				.setPlaceholder(DEFAULT_SETTINGS.tooltipDateFormat)
 				.setValue(this.plugin.settings.tooltipDateFormat)
@@ -81,15 +78,16 @@ export class DailyNoteNavbarSettingTab extends PluginSettingTab {
 					this.plugin.rerenderNavbars();
 				}));
 
-		// First day of week
+		new Setting(containerEl).setName('Navbar').setHeading();
+
+		// Show weekdays
 		new Setting(containerEl)
-			.setName('First day of week')
-			.setDesc('The first day in the daily note bar.')
-			.addDropdown(dropdown => dropdown
-				.addOptions(toRecord(FIRST_DAY_OF_WEEK.map((item) => item)))
-				.setValue(this.plugin.settings.firstDayOfWeek)
-				.onChange(async (value: FirstDayOfWeek) => {
-					this.plugin.settings.firstDayOfWeek = value;
+			.setName('Show weekday names')
+			.setDesc('Show "Mon 14" instead of just "14". Weekday names are hidden anyway when the navbar is narrow.')
+			.addToggle(toggle => toggle
+				.setValue(this.plugin.settings.showWeekdays)
+				.onChange(async value => {
+					this.plugin.settings.showWeekdays = value;
 					await this.plugin.saveSettings();
 					this.plugin.rerenderNavbars();
 				}));
@@ -108,20 +106,71 @@ export class DailyNoteNavbarSettingTab extends PluginSettingTab {
 					this.display();
 				}));
 
-		if (this.plugin.settings.navbarMode === "Existing notes") {
-			new Setting(containerEl)
-				.setName('Number of notes')
-				.setDesc('How many daily notes to show in the navbar.')
-				.addSlider(slider => slider
-					.setLimits(3, 15, 1)
-					.setDynamicTooltip()
-					.setValue(this.plugin.settings.noteCount)
-					.onChange(async value => {
-						this.plugin.settings.noteCount = value;
-						await this.plugin.saveSettings();
-						this.plugin.rerenderNavbars();
-					}));
-		}
+		// Number of notes
+		new Setting(containerEl)
+			.setName('Number of notes')
+			.setDesc('How many daily notes to show in the navbar. Only used when the navbar shows existing notes.')
+			.addSlider(slider => slider
+				.setLimits(3, 15, 1)
+				.setDynamicTooltip()
+				.setValue(this.plugin.settings.noteCount)
+				.onChange(async value => {
+					this.plugin.settings.noteCount = value;
+					await this.plugin.saveSettings();
+					this.plugin.rerenderNavbars();
+				}))
+			.setDisabled(this.plugin.settings.navbarMode !== "Existing notes");
+
+		new Setting(containerEl).setName('Calendar').setHeading();
+
+		// Keep calendar open
+		new Setting(containerEl)
+			.setName('Keep calendar open')
+			.setDesc('Keep the calendar open after picking a day. It closes when you click outside it or press Esc.')
+			.addToggle(toggle => toggle
+				.setValue(this.plugin.settings.keepCalendarOpen)
+				.onChange(async value => {
+					this.plugin.settings.keepCalendarOpen = value;
+					await this.plugin.saveSettings();
+				}));
+
+		new Setting(containerEl).setName('Opening notes').setHeading();
+
+		// File open type
+		new Setting(containerEl)
+			.setName('Open in')
+			.setDesc('Where a note opens when you click a day. Ctrl/Cmd-click always opens a new tab.')
+			.addDropdown(dropdown => dropdown
+				.addOptions(toRecord(FILE_OPEN_TYPES.map((item) => item)))
+				.setValue(this.plugin.settings.defaultOpenType)
+				.onChange(async (value: FileOpenType) => {
+					this.plugin.settings.defaultOpenType = value;
+					await this.plugin.saveSettings();
+				}));
+
+		// Set active
+		new Setting(containerEl)
+			.setName('Open files as active')
+			.setDesc('When a note opens in a new tab, split or window, switch to it.')
+			.addToggle(toggle => toggle
+				.setValue(this.plugin.settings.setActive)
+				.onChange(async value => {
+					this.plugin.settings.setActive = value;
+					await this.plugin.saveSettings();
+				}));
+
+		// Confirm before creating notes
+		new Setting(containerEl)
+			.setName('Confirm before creating a note')
+			.setDesc('Ask before creating a daily note when you click a day that has none. The right-click menu never asks.')
+			.addToggle(toggle => toggle
+				.setValue(this.plugin.settings.confirmBeforeCreate)
+				.onChange(async value => {
+					this.plugin.settings.confirmBeforeCreate = value;
+					await this.plugin.saveSettings();
+				}));
+
+		new Setting(containerEl).setName('Unchecked notes').setHeading();
 
 		// Highlight unchecked notes
 		new Setting(containerEl)
@@ -149,51 +198,5 @@ export class DailyNoteNavbarSettingTab extends PluginSettingTab {
 						this.plugin.rerenderNavbars();
 					}));
 		}
-
-		// Confirm before creating notes
-		new Setting(containerEl)
-			.setName('Confirm before creating a note')
-			.setDesc('Ask before creating a daily note when you click a day that has none. The right-click menu never asks.')
-			.addToggle(toggle => toggle
-				.setValue(this.plugin.settings.confirmBeforeCreate)
-				.onChange(async value => {
-					this.plugin.settings.confirmBeforeCreate = value;
-					await this.plugin.saveSettings();
-				}));
-
-		// Keep calendar open
-		new Setting(containerEl)
-			.setName('Keep calendar open')
-			.setDesc('Keep the calendar open after picking a day. It closes when you click outside it or press Esc.')
-			.addToggle(toggle => toggle
-				.setValue(this.plugin.settings.keepCalendarOpen)
-				.onChange(async value => {
-					this.plugin.settings.keepCalendarOpen = value;
-					await this.plugin.saveSettings();
-				}));
-
-		// Set active
-		new Setting(containerEl)
-			.setName('Open files as active')
-			.setDesc('Make files active when they are opened.')
-			.addToggle(toggle => toggle
-				.setValue(this.plugin.settings.setActive)
-				.onChange(async value => {
-					this.plugin.settings.setActive = value;
-					await this.plugin.saveSettings();
-				}));
-
-		// File open type
-		new Setting(containerEl)
-			.setName('Open in')
-			.setDesc('Where to open files.')
-			.addDropdown(dropdown => dropdown
-				.addOptions(toRecord(FILE_OPEN_TYPES.map((item) => item)))
-				.setValue(this.plugin.settings.defaultOpenType)
-				.onChange(async (value: FileOpenType) => {
-					this.plugin.settings.defaultOpenType = value;
-					await this.plugin.saveSettings();
-					this.plugin.rerenderNavbars();
-				}));
 	}
 }
