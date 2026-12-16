@@ -1,46 +1,48 @@
-# Daily Note Navbar 
+# Daybar
 
-Adds a bar at the top of daily notes to quickly navigate between them.
+An Obsidian plugin to add a navigation bar to the header of your daily notes.
 
-![daily note navbar](https://github.com/karstenpedersen/obsidian-daily-note-bar/assets/53978294/d231e557-b66b-4d33-8ee4-9560820fa591)
+Daybar is a fork of the plugin [Daily Note Navbar](https://github.com/karstenpedersen/obsidian-daily-note-navbar) by Karsten Finderup Pedersen with some added functionality, including:
 
-![daily note navbar at the top of files](https://github.com/karstenpedersen/obsidian-daily-note-navbar/assets/53978294/02bd95bf-d275-4ba4-b861-0406046bbc1b)
+- **Navbar modes**: choose between showing the _calendar week_ or showing days with _existing daily notes_.
+- **Calendar navigation**: navigate between daily notes through a calendar popup.
+- **Compact view**: automatically hide weekday names when the window is too narrow.
+- **Highlighted notes**: optionally highlight notes based on the value of a property in the note.
+    - I use this myself to make sure I don't forget important scribbles from a past day's note: I check a property `checked` after I've gone through the note (e.g. moving stuff to a different note, or creating new notes).
 
-## Getting Started
+## Screenshots
 
-This plugin replaces the view header in daily notes files with a navbar. The normal view header is still displayed for other files, and you can still rename daily note files both in the tab bar and in the file explorer.
+![Daybar in a daily note's header, with the calendar popup open](images/calendar.png)
 
-### Settings Tab
+### Existing notes
 
-With the settings tab you can customize how the dates are formatted.
+![Daybar showing only days with existing notes](images/existing-notes.png)
 
-![daily note navbar settings page](https://github.com/karstenpedersen/obsidian-daily-note-bar/assets/53978294/6de31c12-6dfd-4785-a90b-7af3859abd40)
+### Calendar week
 
-## Inspiration
+![Daybar showing the calendar week](images/calendar-week.png)
 
-I saw a navbar at the top of daily notes in RemNote and thought it was neat.
+## Requirements
 
-![daily note navbar in RemNote](https://github.com/karstenpedersen/obsidian-daily-note-navbar/assets/53978294/025f8cb8-9b5c-4114-a1c3-8b95486f1841)
-
-## Installation
-
-1.  Open Settings.
-2.  Go to "Community Plugins".
-3.  Enable community plugins by pressing "Turn on community plugins".
-4.  Click "Browse" to browse available community plugins.
-5.  Search for "Daily Note Navbar".
-6.  Click "Install" and enable the plugin.
-7.  Close the community plugins window.
+- The **Daily Notes** core plugin must be enabled, or alternatively **Periodic Notes**.
+- Daybar will conflict with Daily Note Navbar (or any other plugin which occupies the header in a daily note).
 
 ## Styling
 
-- `daily-note-navbar`: The actual bar.
-- `daily-note-navbar__default`: The default daily note elements.
-- `daily-note-navbar__active`: The currently active daily note.
-- `daily-note-navbar__not-exists`: The daily note elements that don't exists.
-- `daily-note-navbar__current`: The daily note element for the current date.
-- `daily-note-navbar__change-week`: The left and right buttons for changing weeks.
+You can restyle Daybar with CSS snippets using these classes:
 
-## Contact
-
--   Get in contact on the plugins [GitHub page](https://github.com/karstenpedersen/obsidian-daily-note-bar).
+| Class | Element |
+|---|---|
+| `daybar` | The bar |
+| `daybar__date` | A day button in the bar |
+| `daybar__weekday` | The weekday name inside a day button |
+| `daybar__change-week` | The previous and next buttons |
+| `daybar__calendar` | The calendar popup |
+| `daybar__calendar-header`, `daybar__calendar-title` | The calendar's month header |
+| `daybar__calendar-weekday` | A weekday name in the calendar |
+| `daybar__calendar-day` | A day in the calendar |
+| `daybar__active` | The open note |
+| `daybar__current` | Today |
+| `daybar__default` | A day with a note |
+| `daybar__not-exists` | A day without a note |
+| `daybar__unchecked` | A day whose note is unchecked |
