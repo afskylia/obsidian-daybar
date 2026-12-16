@@ -4,7 +4,7 @@
 	"version": "0.2.1",
 	"minAppVersion": "0.15.0",
 	"description": "Navigate between sequential daily notes with ease.",
-	"author": "lha-cvation (fork of Karsten F. Pedersen)",
-	"authorUrl": "https://github.com/lha-cvation",
+	"author": "afskylia (fork of Karsten F. Pedersen)",
+	"authorUrl": "https://github.com/afskylia",
 	"isDesktopOnly": false
 }
