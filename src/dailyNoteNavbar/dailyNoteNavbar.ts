@@ -55,6 +55,7 @@ export default class DailyNoteNavbar {
 			this.pageOffset = 0;
 		}
 		this.containerEl.replaceChildren();
+		this.calendar?.render();
 
 		const currentDate = moment();
 		const allDailyNotes = getAllDailyNotes();
@@ -143,6 +144,7 @@ export default class DailyNoteNavbar {
 			if (!create) {
 				return;
 			}
+			this.closeCalendar();
 		}
 		this.plugin.openDailyNote(date, openType);
 	}

@@ -36,8 +36,10 @@ export default class CalendarPopup {
 	}
 
 	onPointerDown = (event: PointerEvent) => {
-		const target = event.target as Node;
-		if (!this.containerEl.contains(target) && !this.anchorEl.contains(target)) {
+		const target = event.target as HTMLElement;
+		// The create-note prompt and the right-click menu belong to the popup, even though they live elsewhere in the DOM
+		const isOwnModalOrMenu = target.closest(".modal-container, .menu") !== null;
+		if (!this.containerEl.contains(target) && !this.anchorEl.contains(target) && !isOwnModalOrMenu) {
 			this.navbar.closeCalendar();
 		}
 	};
@@ -103,7 +105,7 @@ export default class CalendarPopup {
 
 			button.buttonEl.onClickEvent((event: MouseEvent) => {
 				const isContextMenu = event.type === "auxclick" && event.button === 2;
-				if (!isContextMenu) {
+				if (!isContextMenu && !settings.keepCalendarOpen) {
 					this.navbar.closeCalendar();
 				}
 				this.navbar.onDateClick(event, date);

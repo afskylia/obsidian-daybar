@@ -11,6 +11,7 @@ export interface DailyNoteNavbarSettings {
 	setActive: boolean;
 	navbarMode: NavbarMode;
 	noteCount: number;
+	keepCalendarOpen: boolean;
 }
 
 /**
@@ -23,7 +24,8 @@ export const DEFAULT_SETTINGS: DailyNoteNavbarSettings = {
 	defaultOpenType: "Active",
 	setActive: true,
 	navbarMode: "Calendar week",
-	noteCount: 7
+	noteCount: 7,
+	keepCalendarOpen: true
 }
 
 /**
@@ -114,6 +116,17 @@ export class DailyNoteNavbarSettingTab extends PluginSettingTab {
 						this.plugin.rerenderNavbars();
 					}));
 		}
+
+		// Keep calendar open
+		new Setting(containerEl)
+			.setName('Keep calendar open')
+			.setDesc('Keep the calendar open after picking a day. It closes when you click outside it or press Esc.')
+			.addToggle(toggle => toggle
+				.setValue(this.plugin.settings.keepCalendarOpen)
+				.onChange(async value => {
+					this.plugin.settings.keepCalendarOpen = value;
+					await this.plugin.saveSettings();
+				}));
 
 		// Set active
 		new Setting(containerEl)
