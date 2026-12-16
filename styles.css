@@ -32,11 +32,10 @@
 	color: var(--text-on-accent);
 	background: var(--interactive-accent);
 }
-/* Today is outlined so it stands out while another date is open. !important beats the not-exists grey. */
+/* Today stands out while another date is open. !important beats the not-exists grey. */
 .daily-note-navbar button.daily-note-navbar__current:not(.daily-note-navbar__active),
 .daily-note-navbar__calendar button.daily-note-navbar__current:not(.daily-note-navbar__active) {
 	color: var(--interactive-accent) !important;
-	box-shadow: inset 0 0 0 1px var(--interactive-accent);
 }
 .daily-note-navbar__not-exists {
 	color: var(--color-base-50) !important;
