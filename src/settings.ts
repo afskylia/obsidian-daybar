@@ -185,18 +185,18 @@ export class DailyNoteNavbarSettingTab extends PluginSettingTab {
 					this.display();
 				}));
 
-		if (this.plugin.settings.highlightUnchecked) {
-			new Setting(containerEl)
-				.setName('Property name')
-				.setDesc('The property to look at. Days where it is false are marked.')
-				.addText(text => text
-					.setPlaceholder(DEFAULT_SETTINGS.uncheckedProperty)
-					.setValue(this.plugin.settings.uncheckedProperty)
-					.onChange(async (value) => {
-						this.plugin.settings.uncheckedProperty = value.trim() || DEFAULT_SETTINGS.uncheckedProperty;
-						await this.plugin.saveSettings();
-						this.plugin.rerenderNavbars();
-					}));
-		}
+		// Property name
+		new Setting(containerEl)
+			.setName('Property name')
+			.setDesc('The property to look at. Days where it is false are marked.')
+			.addText(text => text
+				.setPlaceholder(DEFAULT_SETTINGS.uncheckedProperty)
+				.setValue(this.plugin.settings.uncheckedProperty)
+				.onChange(async (value) => {
+					this.plugin.settings.uncheckedProperty = value.trim() || DEFAULT_SETTINGS.uncheckedProperty;
+					await this.plugin.saveSettings();
+					this.plugin.rerenderNavbars();
+				}))
+			.setDisabled(!this.plugin.settings.highlightUnchecked);
 	}
 }
