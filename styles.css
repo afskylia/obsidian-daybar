@@ -44,6 +44,11 @@
 .daily-note-navbar__change-week {
 	aspect-ratio: 1 / 1;
 }
+.daily-note-navbar button.daily-note-navbar__change-week:disabled {
+	opacity: 0.3;
+	background: none;
+	cursor: default;
+}
 .daily-note-navbar__change-week svg {
 	height: 16px;
 	aspect-ratio: 1 / 1;
