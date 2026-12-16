@@ -1,7 +1,10 @@
 .daily-note-navbar {
 	display: flex;
 	align-items: center;
+	justify-content: center;
 	gap: 2px;
+	width: 100%;
+	container: daily-note-navbar / inline-size;
 }
 
 .daily-note-navbar button,
@@ -25,7 +28,19 @@
 }
 
 .daily-note-navbar__date {
-	min-width: 65px;
+	min-width: 54px;
+}
+.daily-note-navbar__weekday {
+	margin-right: 0.3em;
+}
+/* When the header is too narrow for full labels, show only the day number */
+@container daily-note-navbar (max-width: 500px) {
+	.daily-note-navbar__date {
+		min-width: 26px;
+	}
+	.daily-note-navbar__weekday {
+		display: none;
+	}
 }
 .daily-note-navbar button.daily-note-navbar__active,
 .daily-note-navbar__calendar button.daily-note-navbar__active {

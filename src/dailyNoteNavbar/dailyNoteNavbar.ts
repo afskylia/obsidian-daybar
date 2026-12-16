@@ -76,8 +76,9 @@ export default class DailyNoteNavbar {
 			const button = new ButtonComponent(this.containerEl)
 				.setClass("daily-note-navbar__date")
 				.setClass(stateClass)
-				.setButtonText(`${date.format(this.plugin.settings.dateFormat)} ${date.date()}`)
 				.setTooltip(`${date.format(this.plugin.settings.tooltipDateFormat)}`);
+			button.buttonEl.createSpan({ cls: "daily-note-navbar__weekday", text: date.format(this.plugin.settings.dateFormat) });
+			button.buttonEl.createSpan({ text: `${date.date()}` });
 			if (isCurrent) {
 				button.setClass("daily-note-navbar__current");
 			}
