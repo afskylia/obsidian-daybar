@@ -102,6 +102,9 @@ export default class CalendarPopup {
 			if (day === today) {
 				button.setClass("daily-note-navbar__current");
 			}
+			if (this.navbar.plugin.isUnchecked(exists)) {
+				button.setClass("daily-note-navbar__unchecked");
+			}
 
 			button.buttonEl.onClickEvent((event: MouseEvent) => {
 				const isContextMenu = event.type === "auxclick" && event.button === 2;

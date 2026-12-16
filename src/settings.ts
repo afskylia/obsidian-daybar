@@ -12,6 +12,8 @@ export interface DailyNoteNavbarSettings {
 	navbarMode: NavbarMode;
 	noteCount: number;
 	keepCalendarOpen: boolean;
+	highlightUnchecked: boolean;
+	uncheckedProperty: string;
 }
 
 /**
@@ -25,7 +27,9 @@ export const DEFAULT_SETTINGS: DailyNoteNavbarSettings = {
 	setActive: true,
 	navbarMode: "Calendar week",
 	noteCount: 7,
-	keepCalendarOpen: true
+	keepCalendarOpen: true,
+	highlightUnchecked: false,
+	uncheckedProperty: "checked"
 }
 
 /**
@@ -112,6 +116,33 @@ export class DailyNoteNavbarSettingTab extends PluginSettingTab {
 					.setValue(this.plugin.settings.noteCount)
 					.onChange(async value => {
 						this.plugin.settings.noteCount = value;
+						await this.plugin.saveSettings();
+						this.plugin.rerenderNavbars();
+					}));
+		}
+
+		// Highlight unchecked notes
+		new Setting(containerEl)
+			.setName('Highlight unchecked notes')
+			.setDesc('Mark days whose daily note has a property set to false.')
+			.addToggle(toggle => toggle
+				.setValue(this.plugin.settings.highlightUnchecked)
+				.onChange(async value => {
+					this.plugin.settings.highlightUnchecked = value;
+					await this.plugin.saveSettings();
+					this.plugin.rerenderNavbars();
+					this.display();
+				}));
+
+		if (this.plugin.settings.highlightUnchecked) {
+			new Setting(containerEl)
+				.setName('Property name')
+				.setDesc('The property to look at. Days where it is false are marked.')
+				.addText(text => text
+					.setPlaceholder(DEFAULT_SETTINGS.uncheckedProperty)
+					.setValue(this.plugin.settings.uncheckedProperty)
+					.onChange(async (value) => {
+						this.plugin.settings.uncheckedProperty = value.trim() || DEFAULT_SETTINGS.uncheckedProperty;
 						await this.plugin.saveSettings();
 						this.plugin.rerenderNavbars();
 					}));

@@ -59,6 +59,32 @@
 	color: inherit;
 }
 
+/* Days whose note has the unchecked property set to false: yellow background in the navbar, a dot in the calendar.
+   Today and the open day keep their own colors. */
+.daily-note-navbar button.daily-note-navbar__unchecked:not(.daily-note-navbar__current):not(.daily-note-navbar__active) {
+	background: rgba(var(--color-yellow-rgb), 0.2);
+}
+.daily-note-navbar button.daily-note-navbar__unchecked:not(.daily-note-navbar__current):not(.daily-note-navbar__active):hover {
+	background: rgba(var(--color-yellow-rgb), 0.35);
+}
+.daily-note-navbar__calendar .daily-note-navbar__unchecked {
+	position: relative;
+}
+.daily-note-navbar__calendar .daily-note-navbar__unchecked::after {
+	content: "";
+	position: absolute;
+	bottom: 2px;
+	left: 50%;
+	transform: translateX(-50%);
+	width: 4px;
+	height: 4px;
+	border-radius: 50%;
+	background: var(--color-yellow);
+}
+.daily-note-navbar__calendar .daily-note-navbar__active.daily-note-navbar__unchecked::after {
+	background: var(--text-on-accent);
+}
+
 /* Change week buttons */
 .daily-note-navbar__change-week {
 	aspect-ratio: 1 / 1;
