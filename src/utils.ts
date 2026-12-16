@@ -1,4 +1,4 @@
-import { View, moment, TFile } from "obsidian";
+import { View, moment, TFile, normalizePath } from "obsidian";
 import { FirstDayOfWeek } from "./types";
 import DailyNoteNavbar from "./dailyNoteNavbar/dailyNoteNavbar";
 import { createDailyNote, getAllDailyNotes, getDailyNote, getDailyNoteSettings } from 'obsidian-daily-notes-interface';
@@ -10,12 +10,9 @@ import { createDailyNote, getAllDailyNotes, getDailyNote, getDailyNoteSettings }
  * @returns {moment.Moment[]} Returns the dates in the week.
  */
 export function getDatesInWeekByDate(date: moment.Moment, firstDayOfWeek: FirstDayOfWeek): moment.Moment[] {
-	let startOfWeek = date.clone().startOf('isoWeek');
-	if (firstDayOfWeek === "Sunday" && date.weekday() === 6) {
-		startOfWeek = date.clone();
-	} else if (firstDayOfWeek === "Sunday") {
-		startOfWeek.subtract(1, "day");
-	}
+	const firstDay = firstDayOfWeek === "Sunday" ? 0 : 1;
+	const daysSinceStartOfWeek = (date.day() - firstDay + 7) % 7;
+	const startOfWeek = date.clone().startOf("day").subtract(daysSinceStartOfWeek, "days");
 
 	const daysInWeek = [];
 	for (let i = 0; i < 7; i++) {
@@ -70,6 +67,14 @@ export function toRecord(arr: string[]): Record<string, string> {
 	const recordObject: Record<string, string> = {};
 	arr.forEach(item => recordObject[item] = item)
 	return recordObject;
+}
+
+/**
+ * Gets the path the daily note for the given date has, or would have if it doesn't exist yet.
+ */
+export function getDailyNotePath(date: moment.Moment): string {
+	const { folder, format } = getDailyNoteSettings();
+	return normalizePath(`${folder ?? ""}/${date.format(format ?? "YYYY-MM-DD")}.md`);
 }
 
 /**

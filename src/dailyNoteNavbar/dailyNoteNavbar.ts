@@ -3,7 +3,9 @@ import { getAllDailyNotes, getDailyNote } from "obsidian-daily-notes-interface";
 import { getDatesInWeekByDate, getDateFromDailyNote } from "../utils"; 
 import { FileOpenType } from "../types"; 
 import { FILE_OPEN_TYPES_MAPPING, FILE_OPEN_TYPES_TO_PANE_TYPE } from "./consts";
-import { getDailyNoteFile } from "../utils";
+import { getDailyNoteFile, getDailyNotePath } from "../utils";
+import { confirm } from "../confirmModal";
+import CalendarPopup from "../calendarPopup";
 import DailyNoteNavbarPlugin from "../main";
 
 export default class DailyNoteNavbar {
@@ -14,6 +16,7 @@ export default class DailyNoteNavbar {
 	containerEl: HTMLElement;
 	parentEl: HTMLElement;
 	view: MarkdownView;
+	calendar: CalendarPopup | null = null;
 
 	constructor(plugin: DailyNoteNavbarPlugin, id: string, view: MarkdownView, parentEl: HTMLElement, date: moment.Moment) {
 		this.id = id;
@@ -79,24 +82,7 @@ export default class DailyNoteNavbar {
 				button.setClass("daily-note-navbar__current");
 			}
 
-			// Add context menu
-			button.buttonEl.onClickEvent((event: MouseEvent) => {
-				const paneType = Keymap.isModEvent(event);
-				if (paneType && paneType !== true) {
-					const openType = FILE_OPEN_TYPES_TO_PANE_TYPE[paneType];
-					this.plugin.openDailyNote(date, openType);
-				} else if (event.type === "click") {
-					const openType = event.ctrlKey ? "New tab" : this.plugin.settings.defaultOpenType;
-					// Skip as it is already open
-					const isActive = this.date.format("YYYY-MM-DD") === date.format("YYYY-MM-DD");
-					if (isActive && openType === "Active") {
-						return;
-					}
-					this.plugin.openDailyNote(date, openType);
-				} else if (event.type === "auxclick") {
-					this.createContextMenu(event, date);
-				}
-			});
+			button.buttonEl.onClickEvent((event: MouseEvent) => this.onDateClick(event, date));
 		}
 
 		// Next page button
@@ -109,6 +95,59 @@ export default class DailyNoteNavbar {
 				this.pageOffset++;
 				this.rerender();
 			});
+
+		// Calendar button
+		const calendarButton = new ButtonComponent(this.containerEl)
+			.setClass("daily-note-navbar__change-week")
+			.setIcon("calendar")
+			.setTooltip("Calendar");
+		calendarButton.onClick(() => {
+			if (this.calendar) {
+				this.closeCalendar();
+			} else {
+				this.calendar = new CalendarPopup(this, calendarButton.buttonEl);
+			}
+		});
+	}
+
+	closeCalendar() {
+		this.calendar?.close();
+		this.calendar = null;
+	}
+
+	/**
+	 * Handles a click on a date button, both in the navbar and in the calendar.
+	 * Left and middle clicks open the note (asking first if it doesn't exist), right clicks show the context menu.
+	 */
+	onDateClick(event: MouseEvent, date: moment.Moment) {
+		const paneType = Keymap.isModEvent(event);
+		if (paneType && paneType !== true) {
+			this.openDateWithConfirm(date, FILE_OPEN_TYPES_TO_PANE_TYPE[paneType]);
+		} else if (event.type === "click") {
+			const openType = event.ctrlKey ? "New tab" : this.plugin.settings.defaultOpenType;
+			const isActive = this.date.format("YYYY-MM-DD") === date.format("YYYY-MM-DD");
+			if (isActive && openType === "Active") {
+				return;
+			}
+			this.openDateWithConfirm(date, openType);
+		} else if (event.type === "auxclick") {
+			this.createContextMenu(event, date);
+		}
+	}
+
+	async openDateWithConfirm(date: moment.Moment, openType: FileOpenType) {
+		if (!getDailyNote(date, getAllDailyNotes())) {
+			const create = await confirm(
+				this.plugin.app,
+				"Create daily note?",
+				`File "${getDailyNotePath(date)}" does not exist. Would you like to create it?`,
+				"Create",
+			);
+			if (!create) {
+				return;
+			}
+		}
+		this.plugin.openDailyNote(date, openType);
 	}
 
 	getCalendarWeekDates() {
