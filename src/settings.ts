@@ -11,8 +11,9 @@ export interface DailyNoteNavbarSettings {
 	navbarMode: NavbarMode;
 	noteCount: number;
 	keepCalendarOpen: boolean;
-	highlightUnchecked: boolean;
-	uncheckedProperty: string;
+	highlightDays: boolean;
+	highlightProperty: string;
+	highlightValue: boolean;
 	confirmBeforeCreate: boolean;
 	showWeekdays: boolean;
 }
@@ -28,8 +29,9 @@ export const DEFAULT_SETTINGS: DailyNoteNavbarSettings = {
 	navbarMode: "Calendar week",
 	noteCount: 7,
 	keepCalendarOpen: true,
-	highlightUnchecked: false,
-	uncheckedProperty: "checked",
+	highlightDays: false,
+	highlightProperty: "checked",
+	highlightValue: false,
 	confirmBeforeCreate: true,
 	showWeekdays: true
 }
@@ -170,16 +172,16 @@ export class DailyNoteNavbarSettingTab extends PluginSettingTab {
 					await this.plugin.saveSettings();
 				}));
 
-		new Setting(containerEl).setName('Unchecked notes').setHeading();
+		new Setting(containerEl).setName('Highlighted days').setHeading();
 
-		// Highlight unchecked notes
+		// Highlight days
 		new Setting(containerEl)
-			.setName('Highlight unchecked notes')
-			.setDesc('Mark days whose daily note has a property set to false.')
+			.setName('Highlight days')
+			.setDesc('Highlight days whose daily note has a checkbox property with a certain value.')
 			.addToggle(toggle => toggle
-				.setValue(this.plugin.settings.highlightUnchecked)
+				.setValue(this.plugin.settings.highlightDays)
 				.onChange(async value => {
-					this.plugin.settings.highlightUnchecked = value;
+					this.plugin.settings.highlightDays = value;
 					await this.plugin.saveSettings();
 					this.plugin.rerenderNavbars();
 					this.display();
@@ -188,15 +190,29 @@ export class DailyNoteNavbarSettingTab extends PluginSettingTab {
 		// Property name
 		new Setting(containerEl)
 			.setName('Property name')
-			.setDesc('The property to look at. Days where it is false are marked.')
+			.setDesc('The checkbox property to look at.')
 			.addText(text => text
-				.setPlaceholder(DEFAULT_SETTINGS.uncheckedProperty)
-				.setValue(this.plugin.settings.uncheckedProperty)
+				.setPlaceholder(DEFAULT_SETTINGS.highlightProperty)
+				.setValue(this.plugin.settings.highlightProperty)
 				.onChange(async (value) => {
-					this.plugin.settings.uncheckedProperty = value.trim() || DEFAULT_SETTINGS.uncheckedProperty;
+					this.plugin.settings.highlightProperty = value.trim() || DEFAULT_SETTINGS.highlightProperty;
 					await this.plugin.saveSettings();
 					this.plugin.rerenderNavbars();
 				}))
-			.setDisabled(!this.plugin.settings.highlightUnchecked);
+			.setDisabled(!this.plugin.settings.highlightDays);
+
+		// Property value
+		new Setting(containerEl)
+			.setName('Property value')
+			.setDesc('Highlight a day when the property has this value. False means unchecked, true means checked.')
+			.addDropdown(dropdown => dropdown
+				.addOptions({ "false": "false", "true": "true" })
+				.setValue(String(this.plugin.settings.highlightValue))
+				.onChange(async (value) => {
+					this.plugin.settings.highlightValue = value === "true";
+					await this.plugin.saveSettings();
+					this.plugin.rerenderNavbars();
+				}))
+			.setDisabled(!this.plugin.settings.highlightDays);
 	}
 }

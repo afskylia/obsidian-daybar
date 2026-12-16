@@ -102,8 +102,8 @@ export default class CalendarPopup {
 			if (day === today) {
 				button.setClass("daybar__current");
 			}
-			if (this.navbar.plugin.isUnchecked(exists)) {
-				button.setClass("daybar__unchecked");
+			if (this.navbar.plugin.isHighlighted(exists)) {
+				button.setClass("daybar__highlighted");
 			}
 
 			button.buttonEl.onClickEvent((event: MouseEvent) => {

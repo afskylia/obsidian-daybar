@@ -28,7 +28,7 @@ export default class DailyNoteNavbarPlugin extends Plugin {
 		this.registerEvent(this.app.vault.on("rename", () => this.rerenderNavbars()));
 		this.registerEvent(this.app.vault.on("delete", () => this.rerenderNavbars()));
 		this.registerEvent(this.app.metadataCache.on("changed", (file: TFile) => {
-			if (this.settings.highlightUnchecked && getDateFromDailyNote(file).isValid()) {
+			if (this.settings.highlightDays && getDateFromDailyNote(file).isValid()) {
 				this.rerenderNavbars();
 			}
 		}));
@@ -150,14 +150,14 @@ export default class DailyNoteNavbarPlugin extends Plugin {
 	}
 
 	/**
-	 * Whether the note has the "unchecked" property set to false, when that highlight is enabled.
+	 * Whether the note's highlight property has the highlight value (true or false), when highlighting is enabled.
 	 */
-	isUnchecked(file: TFile | null): boolean {
-		if (!this.settings.highlightUnchecked || !file) {
+	isHighlighted(file: TFile | null): boolean {
+		if (!this.settings.highlightDays || !file) {
 			return false;
 		}
 		const frontmatter = this.app.metadataCache.getFileCache(file)?.frontmatter;
-		return frontmatter?.[this.settings.uncheckedProperty] === false;
+		return frontmatter?.[this.settings.highlightProperty] === this.settings.highlightValue;
 	}
 
 	hasDependencies() {

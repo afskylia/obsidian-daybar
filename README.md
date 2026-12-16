@@ -7,7 +7,7 @@ Daybar is a fork of the plugin [Daily Note Navbar](https://github.com/karstenped
 - **Navbar modes**: choose between showing the _calendar week_ or showing days with _existing daily notes_.
 - **Calendar navigation**: navigate between daily notes through a calendar popup.
 - **Compact view**: automatically hide weekday names when the window is too narrow.
-- **Highlighted notes**: optionally highlight notes based on the value of a property in the note.
+- **Highlighted days**: optionally highlight days based on a checkbox property in the daily note.
     - I use this myself to make sure I don't forget important scribbles from a past day's note: I check a property `checked` after I've gone through the note (e.g. moving stuff to a different note, or creating new notes).
 
 ## Screenshots
@@ -45,4 +45,4 @@ You can restyle Daybar with CSS snippets using these classes:
 | `daybar__current` | Today |
 | `daybar__default` | A day with a note |
 | `daybar__not-exists` | A day without a note |
-| `daybar__unchecked` | A day whose note is unchecked |
+| `daybar__highlighted` | A highlighted day |

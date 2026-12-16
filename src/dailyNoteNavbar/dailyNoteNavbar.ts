@@ -96,8 +96,8 @@ export default class DailyNoteNavbar {
 			if (isCurrent) {
 				button.setClass("daybar__current");
 			}
-			if (this.plugin.isUnchecked(exists)) {
-				button.setClass("daybar__unchecked");
+			if (this.plugin.isHighlighted(exists)) {
+				button.setClass("daybar__highlighted");
 			}
 
 			button.buttonEl.onClickEvent((event: MouseEvent) => this.onDateClick(event, date));

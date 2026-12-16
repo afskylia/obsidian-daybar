@@ -62,30 +62,15 @@
 	color: inherit;
 }
 
-/* Days whose note has the unchecked property set to false: yellow background in the navbar, a dot in the calendar.
-   Today and the open day keep their own colors. */
-.daybar button.daybar__unchecked:not(.daybar__current):not(.daybar__active) {
+/* Days whose note has the highlight property set to the highlight value get a yellow background.
+   Today is never highlighted, and the open day keeps its own colors. */
+.daybar button.daybar__highlighted:not(.daybar__current):not(.daybar__active),
+.daybar__calendar button.daybar__highlighted:not(.daybar__current):not(.daybar__active) {
 	background: rgba(var(--color-yellow-rgb), 0.2);
 }
-.daybar button.daybar__unchecked:not(.daybar__current):not(.daybar__active):hover {
+.daybar button.daybar__highlighted:not(.daybar__current):not(.daybar__active):hover,
+.daybar__calendar button.daybar__highlighted:not(.daybar__current):not(.daybar__active):hover {
 	background: rgba(var(--color-yellow-rgb), 0.35);
-}
-.daybar__calendar .daybar__unchecked {
-	position: relative;
-}
-.daybar__calendar .daybar__unchecked::after {
-	content: "";
-	position: absolute;
-	bottom: 2px;
-	left: 50%;
-	transform: translateX(-50%);
-	width: 4px;
-	height: 4px;
-	border-radius: 50%;
-	background: var(--color-yellow);
-}
-.daybar__calendar .daybar__active.daybar__unchecked::after {
-	background: var(--text-on-accent);
 }
 
 /* Change week buttons */
