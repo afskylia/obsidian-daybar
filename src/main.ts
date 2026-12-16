@@ -11,10 +11,15 @@ export default class DailyNoteNavbarPlugin extends Plugin {
 	settings: DailyNoteNavbarSettings;
 	navbars: Record<string, DailyNoteNavbar> = {};
 	nextNavbarId = 0;
+	dependencyNoticeShown = false;
 
 	async onload() {
 		await this.loadSettings();
 		this.addSettingTab(new DailyNoteNavbarSettingTab(this.app, this));
+		this.app.workspace.onLayoutReady(() => {
+			this.warnIfOriginalNavbarEnabled();
+			this.app.workspace.iterateAllLeaves(leaf => this.addDailyNoteNavbar(leaf));
+		});
 		this.registerEvent(this.app.workspace.on("active-leaf-change", (leaf: WorkspaceLeaf) => {
 			this.addDailyNoteNavbar(leaf);
 		}));
@@ -61,7 +66,6 @@ export default class DailyNoteNavbarPlugin extends Plugin {
 		if (!fileDate.isValid()) {
 			if (navbar) {
 				this.removeNavbar(navbar.id);
-				showChildren(titleContainerEl);
 			}
 			return;
 		}
@@ -90,7 +94,14 @@ export default class DailyNoteNavbarPlugin extends Plugin {
 		navbar.closeCalendar();
 		navbar.calendarButtonEl.remove();
 		navbar.parentEl.removeChild(navbar.containerEl);
+		showChildren(navbar.parentEl);
 		delete this.navbars[id];
+	}
+
+	onunload() {
+		for (const id of Object.keys(this.navbars)) {
+			this.removeNavbar(id);
+		}
 	}
 
 	getNavbar(id: string): DailyNoteNavbar | undefined {
@@ -156,7 +167,7 @@ export default class DailyNoteNavbarPlugin extends Plugin {
 		const periodicNotes = this.app.plugins.getPlugin("periodic-notes");
 
 		if (!dailyNotesPlugin && !periodicNotes) {
-			new Notice("Daily Note Navbar: Install Periodic Notes or Daily Notes");
+			this.showDependencyNotice("Daybar: Install Periodic Notes or Daily Notes");
 			return false;
 		}
 
@@ -166,8 +177,28 @@ export default class DailyNoteNavbarPlugin extends Plugin {
 			return true;
 		}
 
-		new Notice("Daily Note Navbar: Enable Periodic Notes or Daily Notes");
+		this.showDependencyNotice("Daybar: Enable Periodic Notes or Daily Notes");
 		return false;
+	}
+
+	/**
+	 * Daybar is a fork of the Daily Note Navbar plugin. Both put a navbar in the same spot in the note header.
+	 */
+	warnIfOriginalNavbarEnabled() {
+		// @ts-ignore
+		if (this.app.plugins.enabledPlugins.has("daily-note-navbar")) {
+			new Notice("Daybar: The Daily Note Navbar plugin is also enabled. Both add a navbar to the note header, so disable one of them.", 10000);
+		}
+	}
+
+	/**
+	 * Shows the missing dependency notice only once per session, as it would otherwise pop up on every tab switch.
+	 */
+	showDependencyNotice(message: string) {
+		if (!this.dependencyNoticeShown) {
+			new Notice(message);
+			this.dependencyNoticeShown = true;
+		}
 	}
 
 	async loadSettings() {

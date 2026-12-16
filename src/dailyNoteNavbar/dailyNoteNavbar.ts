@@ -27,8 +27,8 @@ export default class DailyNoteNavbar {
 		this.view = view;
 
 		this.containerEl = createDiv();
-		this.containerEl.addClass("daily-note-navbar");
-		this.containerEl.setAttribute("daily-note-navbar-id", this.id);
+		this.containerEl.addClass("daybar");
+		this.containerEl.setAttribute("daybar-id", this.id);
 		this.parentEl = parentEl;
 		this.parentEl.appendChild(this.containerEl);
 
@@ -66,7 +66,7 @@ export default class DailyNoteNavbar {
 
 		// Previous page button
 		new ButtonComponent(this.containerEl)
-			.setClass("daily-note-navbar__change-week")
+			.setClass("daybar__change-week")
 			.setIcon("left-arrow")
 			.setTooltip(isCalendarWeek ? "Previous week" : "Earlier notes")
 			.setDisabled(!canGoBack)
@@ -81,23 +81,23 @@ export default class DailyNoteNavbar {
 			const isActive = this.date.format("YYYY-MM-DD") === dateString;
 			const isCurrent = currentDate.format("YYYY-MM-DD") === dateString;
 			const exists = getDailyNote(date, allDailyNotes);
-			const stateClass = isActive ? "daily-note-navbar__active" : exists ? "daily-note-navbar__default" : "daily-note-navbar__not-exists"; 
+			const stateClass = isActive ? "daybar__active" : exists ? "daybar__default" : "daybar__not-exists"; 
 
 			const button = new ButtonComponent(this.containerEl)
-				.setClass("daily-note-navbar__date")
+				.setClass("daybar__date")
 				.setClass(stateClass)
 				.setTooltip(`${date.format(this.plugin.settings.tooltipDateFormat)}`);
 			if (this.plugin.settings.showWeekdays) {
-				button.buttonEl.createSpan({ cls: "daily-note-navbar__weekday", text: date.format("ddd") });
+				button.buttonEl.createSpan({ cls: "daybar__weekday", text: date.format("ddd") });
 			} else {
-				button.setClass("daily-note-navbar__date--number-only");
+				button.setClass("daybar__date--number-only");
 			}
 			button.buttonEl.createSpan({ text: `${date.date()}` });
 			if (isCurrent) {
-				button.setClass("daily-note-navbar__current");
+				button.setClass("daybar__current");
 			}
 			if (this.plugin.isUnchecked(exists)) {
-				button.setClass("daily-note-navbar__unchecked");
+				button.setClass("daybar__unchecked");
 			}
 
 			button.buttonEl.onClickEvent((event: MouseEvent) => this.onDateClick(event, date));
@@ -105,7 +105,7 @@ export default class DailyNoteNavbar {
 
 		// Next page button
 		new ButtonComponent(this.containerEl)
-			.setClass("daily-note-navbar__change-week")
+			.setClass("daybar__change-week")
 			.setIcon("right-arrow")
 			.setTooltip(isCalendarWeek ? "Next week" : "Later notes")
 			.setDisabled(!canGoForward)

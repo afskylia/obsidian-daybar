@@ -1,14 +1,14 @@
-.daily-note-navbar {
+.daybar {
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	gap: 2px;
 	width: 100%;
-	container: daily-note-navbar / inline-size;
+	container: daybar / inline-size;
 }
 
-.daily-note-navbar button,
-.daily-note-navbar__calendar button {
+.daybar button,
+.daybar__calendar button {
 	padding: 0;
 	background: rgba(var(--interactive-hover), 0);
 	border: 0;
@@ -16,64 +16,64 @@
 	padding-inline: 4px;
 	padding-block: 0;
 }
-.daily-note-navbar button:hover,
-.daily-note-navbar__calendar button:hover {
+.daybar button:hover,
+.daybar__calendar button:hover {
 	background: var(--interactive-hover);
 	cursor: pointer;
 }
-.daily-note-navbar button:hover.daily-note-navbar__active,
-.daily-note-navbar__calendar button:hover.daily-note-navbar__active {
+.daybar button:hover.daybar__active,
+.daybar__calendar button:hover.daybar__active {
 	color: var(--text-on-accent);
 	background: var(--interactive-accent-hover);
 }
 
-.daily-note-navbar__date {
+.daybar__date {
 	min-width: 54px;
 }
-.daily-note-navbar .daily-note-navbar__date--number-only {
+.daybar .daybar__date--number-only {
 	min-width: 26px;
 }
-.daily-note-navbar__weekday {
+.daybar__weekday {
 	margin-right: 0.3em;
 }
 /* When the header is too narrow for full labels, show only the day number */
-@container daily-note-navbar (max-width: 475px) {
-	.daily-note-navbar__date {
+@container daybar (max-width: 475px) {
+	.daybar__date {
 		min-width: 26px;
 	}
-	.daily-note-navbar__weekday {
+	.daybar__weekday {
 		display: none;
 	}
 }
-.daily-note-navbar button.daily-note-navbar__active,
-.daily-note-navbar__calendar button.daily-note-navbar__active {
+.daybar button.daybar__active,
+.daybar__calendar button.daybar__active {
 	color: var(--text-on-accent);
 	background: var(--interactive-accent);
 }
 /* Today stands out while another date is open. !important beats the not-exists grey. */
-.daily-note-navbar button.daily-note-navbar__current:not(.daily-note-navbar__active),
-.daily-note-navbar__calendar button.daily-note-navbar__current:not(.daily-note-navbar__active) {
+.daybar button.daybar__current:not(.daybar__active),
+.daybar__calendar button.daybar__current:not(.daybar__active) {
 	color: var(--interactive-accent) !important;
 }
-.daily-note-navbar__not-exists {
+.daybar__not-exists {
 	color: var(--color-base-50) !important;
 }
-.daily-note-navbar__not-exists:hover {
+.daybar__not-exists:hover {
 	color: inherit;
 }
 
 /* Days whose note has the unchecked property set to false: yellow background in the navbar, a dot in the calendar.
    Today and the open day keep their own colors. */
-.daily-note-navbar button.daily-note-navbar__unchecked:not(.daily-note-navbar__current):not(.daily-note-navbar__active) {
+.daybar button.daybar__unchecked:not(.daybar__current):not(.daybar__active) {
 	background: rgba(var(--color-yellow-rgb), 0.2);
 }
-.daily-note-navbar button.daily-note-navbar__unchecked:not(.daily-note-navbar__current):not(.daily-note-navbar__active):hover {
+.daybar button.daybar__unchecked:not(.daybar__current):not(.daybar__active):hover {
 	background: rgba(var(--color-yellow-rgb), 0.35);
 }
-.daily-note-navbar__calendar .daily-note-navbar__unchecked {
+.daybar__calendar .daybar__unchecked {
 	position: relative;
 }
-.daily-note-navbar__calendar .daily-note-navbar__unchecked::after {
+.daybar__calendar .daybar__unchecked::after {
 	content: "";
 	position: absolute;
 	bottom: 2px;
@@ -84,36 +84,38 @@
 	border-radius: 50%;
 	background: var(--color-yellow);
 }
-.daily-note-navbar__calendar .daily-note-navbar__active.daily-note-navbar__unchecked::after {
+.daybar__calendar .daybar__active.daybar__unchecked::after {
 	background: var(--text-on-accent);
 }
 
 /* Change week buttons */
-.daily-note-navbar__change-week {
+.daybar__change-week {
 	aspect-ratio: 1 / 1;
 }
-.daily-note-navbar button.daily-note-navbar__change-week,
-.daily-note-navbar__calendar-header button {
+.daybar button.daybar__change-week,
+.daybar__calendar-header button {
 	color: var(--icon-color);
 }
-.daily-note-navbar button.daily-note-navbar__change-week:hover,
-.daily-note-navbar__calendar-header button:hover {
+.daybar button.daybar__change-week:hover,
+.daybar__calendar-header button:hover {
 	color: var(--icon-color-hover);
 }
-.daily-note-navbar button.daily-note-navbar__change-week:disabled {
+.daybar button.daybar__change-week:disabled {
 	opacity: 0.3;
 	background: none;
 	cursor: default;
 }
-.daily-note-navbar__change-week svg {
+.daybar__change-week svg {
 	height: 16px;
 	aspect-ratio: 1 / 1;
     stroke-width: var(--icon-stroke);
 }
 
 /* Calendar popup */
-.daily-note-navbar__calendar {
+.daybar__calendar {
 	position: fixed;
+	left: var(--daybar-calendar-left);
+	top: var(--daybar-calendar-top);
 	z-index: var(--layer-popover);
 	padding: 8px;
 	background: var(--background-primary);
@@ -121,33 +123,33 @@
 	border-radius: var(--radius-m);
 	box-shadow: var(--shadow-s);
 }
-.daily-note-navbar__calendar-header {
+.daybar__calendar-header {
 	display: flex;
 	align-items: center;
 	gap: 4px;
 	margin-bottom: 6px;
 }
-.daily-note-navbar__calendar-title {
+.daybar__calendar-title {
 	flex: 1;
 	text-align: center;
 	font-weight: var(--font-semibold);
 }
-.daily-note-navbar__calendar-grid {
+.daybar__calendar-grid {
 	display: grid;
 	grid-template-columns: repeat(7, 36px);
 	gap: 2px;
 }
-.daily-note-navbar__calendar-weekday {
+.daybar__calendar-weekday {
 	text-align: center;
 	font-size: var(--font-ui-smaller);
 	color: var(--text-muted);
 }
-.daily-note-navbar__calendar button.daily-note-navbar__calendar-day {
+.daybar__calendar button.daybar__calendar-day {
 	height: 36px;
 	padding: 0;
 }
 
 /* Utility class to hide elements */
-.daily-note-navbar__hidden {
+.daybar__hidden {
 	display: none;
 }

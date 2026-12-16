@@ -21,7 +21,7 @@ export default class CalendarPopup {
 		this.month = navbar.date.clone().startOf("month");
 
 		const doc = anchorEl.ownerDocument;
-		this.containerEl = doc.body.createDiv("daily-note-navbar__calendar");
+		this.containerEl = doc.body.createDiv("daybar__calendar");
 		doc.addEventListener("pointerdown", this.onPointerDown, true);
 		doc.addEventListener("keydown", this.onKeyDown, true);
 
@@ -61,22 +61,22 @@ export default class CalendarPopup {
 		const settings = this.navbar.plugin.settings;
 
 		// Header
-		const headerEl = this.containerEl.createDiv("daily-note-navbar__calendar-header");
+		const headerEl = this.containerEl.createDiv("daybar__calendar-header");
 		new ButtonComponent(headerEl)
 			.setIcon("chevron-left")
 			.setTooltip("Previous month")
 			.onClick(() => this.showMonth(this.month.clone().subtract(1, "month")));
-		headerEl.createSpan({ cls: "daily-note-navbar__calendar-title", text: this.month.format("MMMM YYYY") });
+		headerEl.createSpan({ cls: "daybar__calendar-title", text: this.month.format("MMMM YYYY") });
 		new ButtonComponent(headerEl)
 			.setIcon("chevron-right")
 			.setTooltip("Next month")
 			.onClick(() => this.showMonth(this.month.clone().add(1, "month")));
 
 		// Grid
-		const gridEl = this.containerEl.createDiv("daily-note-navbar__calendar-grid");
+		const gridEl = this.containerEl.createDiv("daybar__calendar-grid");
 		const firstWeek = getDatesInWeekByDate(this.month, settings.firstDayOfWeek);
 		for (const day of firstWeek) {
-			gridEl.createDiv({ cls: "daily-note-navbar__calendar-weekday", text: day.format("dd") });
+			gridEl.createDiv({ cls: "daybar__calendar-weekday", text: day.format("dd") });
 		}
 
 		const allDailyNotes = getAllDailyNotes();
@@ -93,17 +93,17 @@ export default class CalendarPopup {
 
 			const day = date.format("YYYY-MM-DD");
 			const exists = getDailyNote(date, allDailyNotes);
-			const stateClass = day === openDay ? "daily-note-navbar__active" : exists ? "daily-note-navbar__default" : "daily-note-navbar__not-exists";
+			const stateClass = day === openDay ? "daybar__active" : exists ? "daybar__default" : "daybar__not-exists";
 			const button = new ButtonComponent(gridEl)
-				.setClass("daily-note-navbar__calendar-day")
+				.setClass("daybar__calendar-day")
 				.setClass(stateClass)
 				.setButtonText(`${date.date()}`)
 				.setTooltip(date.format(settings.tooltipDateFormat));
 			if (day === today) {
-				button.setClass("daily-note-navbar__current");
+				button.setClass("daybar__current");
 			}
 			if (this.navbar.plugin.isUnchecked(exists)) {
-				button.setClass("daily-note-navbar__unchecked");
+				button.setClass("daybar__unchecked");
 			}
 
 			button.buttonEl.onClickEvent((event: MouseEvent) => {
@@ -127,7 +127,9 @@ export default class CalendarPopup {
 		const width = this.containerEl.offsetWidth;
 		const maxLeft = win.innerWidth - width - MARGIN;
 		const left = Math.max(MARGIN, Math.min(anchorRect.right - width, maxLeft));
-		this.containerEl.style.left = `${left}px`;
-		this.containerEl.style.top = `${anchorRect.bottom + 4}px`;
+		this.containerEl.setCssProps({
+			"--daybar-calendar-left": `${left}px`,
+			"--daybar-calendar-top": `${anchorRect.bottom + 4}px`,
+		});
 	}
 }

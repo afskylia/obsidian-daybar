@@ -42,7 +42,7 @@ export function getDateFromDailyNote(file: TFile): moment.Moment {
  */
 export function hideChildren(el: HTMLElement) {
 	for (let k = 0; k < el.children.length; k++) {
-		el.children[k].addClass("daily-note-navbar__hidden");
+		el.children[k].addClass("daybar__hidden");
 	}
 }
 
@@ -53,7 +53,7 @@ export function hideChildren(el: HTMLElement) {
  */
 export function showChildren(el: HTMLElement) {
 	for (let k = 0; k < el.children.length; k++) {
-		el.children[k].removeClass("daily-note-navbar__hidden");
+		el.children[k].removeClass("daybar__hidden");
 	}
 }
 
@@ -95,10 +95,10 @@ export async function getDailyNoteFile(date: moment.Moment): Promise<TFile> {
  * @return {string | null} The navbar id or null.
  */
 export function selectNavbarFromView(view: View): string | null {
-	const navbars = view.containerEl.getElementsByClassName("daily-note-navbar");
+	const navbars = view.containerEl.getElementsByClassName("daybar");
 	if (navbars.length > 0) {
 		const navbarEl = navbars[0];
-		return navbarEl.getAttribute("daily-note-navbar-id");
+		return navbarEl.getAttribute("daybar-id");
 	}
 	return null;
 }
