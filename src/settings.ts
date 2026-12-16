@@ -6,7 +6,6 @@ import DailyNoteBarPlugin from "./main";
 export interface DailyNoteNavbarSettings {
 	dateFormat: string;
 	tooltipDateFormat: string;
-	dailyNoteDateFormat: string;
 	firstDayOfWeek: FirstDayOfWeek;
 	defaultOpenType: FileOpenType;
 	setActive: boolean;
@@ -18,7 +17,6 @@ export interface DailyNoteNavbarSettings {
 export const DEFAULT_SETTINGS: DailyNoteNavbarSettings = {
 	dateFormat: "ddd",
 	tooltipDateFormat: "YYYY-MM-DD",
-	dailyNoteDateFormat: "YYYY-MM-DD",
 	firstDayOfWeek: "Monday",
 	defaultOpenType: "Active",
 	setActive: true
@@ -39,22 +37,6 @@ export class DailyNoteNavbarSettingTab extends PluginSettingTab {
 		const { containerEl } = this;
 		containerEl.empty();
 
-		// Daily note name format
-		new Setting(containerEl)
-			.setName('Daily note date format')
-			.setDesc('Date format for daily notes.')
-			.addText(text => text
-				.setPlaceholder(DEFAULT_SETTINGS.dailyNoteDateFormat)
-				.setValue(this.plugin.settings.dailyNoteDateFormat)
-				.onChange(async (value) => {
-					if (value.trim() === "") {
-						value = DEFAULT_SETTINGS.dailyNoteDateFormat;
-					}
-					this.plugin.settings.dailyNoteDateFormat = value;
-					await this.plugin.saveSettings();
-					this.plugin.addDailyNoteNavbar();
-				}));
-
 		// Date format
 		new Setting(containerEl)
 			.setName('Date format')
@@ -68,7 +50,7 @@ export class DailyNoteNavbarSettingTab extends PluginSettingTab {
 					}
 					this.plugin.settings.dateFormat = value;
 					await this.plugin.saveSettings();
-					this.plugin.addDailyNoteNavbar();
+					this.plugin.rerenderNavbars();
 				}));
 
 		// Tooltip date format
@@ -84,7 +66,7 @@ export class DailyNoteNavbarSettingTab extends PluginSettingTab {
 					}
 					this.plugin.settings.tooltipDateFormat = value;
 					await this.plugin.saveSettings();
-					this.plugin.addDailyNoteNavbar();
+					this.plugin.rerenderNavbars();
 				}));
 
 		// First day of week
@@ -97,7 +79,7 @@ export class DailyNoteNavbarSettingTab extends PluginSettingTab {
 				.onChange(async (value: FirstDayOfWeek) => {
 					this.plugin.settings.firstDayOfWeek = value;
 					await this.plugin.saveSettings();
-					this.plugin.addDailyNoteNavbar();
+					this.plugin.rerenderNavbars();
 				}));
 
 		// Set active
@@ -108,7 +90,7 @@ export class DailyNoteNavbarSettingTab extends PluginSettingTab {
 				.setValue(this.plugin.settings.setActive)
 				.onChange(async value => {
 					this.plugin.settings.setActive = value;
-					this.plugin.saveSettings();
+					await this.plugin.saveSettings();
 				}));
 
 		// File open type
@@ -121,7 +103,7 @@ export class DailyNoteNavbarSettingTab extends PluginSettingTab {
 				.onChange(async (value: FileOpenType) => {
 					this.plugin.settings.defaultOpenType = value;
 					await this.plugin.saveSettings();
-					this.plugin.addDailyNoteNavbar();
+					this.plugin.rerenderNavbars();
 				}));
 	}
 }

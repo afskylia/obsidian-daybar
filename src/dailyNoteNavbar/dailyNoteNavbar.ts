@@ -1,6 +1,6 @@
 import { ButtonComponent, MarkdownView, Notice, Menu, moment, Keymap } from "obsidian";
 import { getAllDailyNotes, getDailyNote } from "obsidian-daily-notes-interface";
-import { getDatesInWeekByDate, getDateFromFileName } from "../utils"; 
+import { getDatesInWeekByDate, getDateFromDailyNote } from "../utils"; 
 import { FileOpenType } from "../types"; 
 import { FILE_OPEN_TYPES_MAPPING, FILE_OPEN_TYPES_TO_PANE_TYPE } from "./consts";
 import { getDailyNoteFile } from "../utils";
@@ -29,7 +29,7 @@ export default class DailyNoteNavbar {
 		this.parentEl.appendChild(this.containerEl);
 
 		// Remove navbar when view unloads
-		this.view.onunload = () => this.plugin.removeNavbar(this.id);
+		this.view.register(() => this.plugin.removeNavbar(this.id));
 
 		this.rerender();
 	}
@@ -37,8 +37,8 @@ export default class DailyNoteNavbar {
 	rerender() {
 		// Update date from view if it has changed
 		const activeFile = this.view.file;
-		const fileDate = activeFile ? getDateFromFileName(activeFile.basename, this.plugin.settings.dailyNoteDateFormat) : null;
-		if (fileDate && fileDate.format("YYYY-MM-DD") !== this.date.format("YYYY-MM-DD")) {
+		const fileDate = activeFile ? getDateFromDailyNote(activeFile) : null;
+		if (fileDate?.isValid() && fileDate.format("YYYY-MM-DD") !== this.date.format("YYYY-MM-DD")) {
 			this.date = fileDate;
 			this.weekOffset = 0;
 		}

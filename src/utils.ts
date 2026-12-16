@@ -1,7 +1,7 @@
 import { View, moment, TFile } from "obsidian";
 import { FirstDayOfWeek } from "./types";
 import DailyNoteNavbar from "./dailyNoteNavbar/dailyNoteNavbar";
-import { createDailyNote, getAllDailyNotes, getDailyNote } from 'obsidian-daily-notes-interface';
+import { createDailyNote, getAllDailyNotes, getDailyNote, getDailyNoteSettings } from 'obsidian-daily-notes-interface';
 
 /**
  * Gets the dates in the entire week that the date is in.
@@ -26,14 +26,16 @@ export function getDatesInWeekByDate(date: moment.Moment, firstDayOfWeek: FirstD
 }
 
 /**
- * Gets date based on given basename.
+ * Gets the date of a daily note, using the date format from the Daily Notes or Periodic Notes plugin.
+ * The format may contain folders (e.g. "YYYY/MM/YYYY-MM-DD"), so only its last part is matched against the file name.
  *
- * @param {string} basename - The basename of the file.
- * @param {string} dateFormat - The date format of the filename.
- * @returns {moment.Moment} Returns the date or null if there is no date.
+ * @param {TFile} file - The file to get the date for.
+ * @returns {moment.Moment} Returns the date, which is invalid if the file is not a daily note.
  */
-export function getDateFromFileName(basename: string, dateFormat: string): moment.Moment {
-	return moment(basename, dateFormat, true);
+export function getDateFromDailyNote(file: TFile): moment.Moment {
+	const format = getDailyNoteSettings().format ?? "YYYY-MM-DD";
+	const fileNameFormat = format.split("/").pop();
+	return moment(file.basename, fileNameFormat, true);
 }
 
 /**

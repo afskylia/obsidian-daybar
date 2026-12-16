@@ -1,7 +1,7 @@
 import { Plugin, TFile, Notice, MarkdownView, WorkspaceLeaf } from 'obsidian';
 import { DailyNoteNavbarSettings, DEFAULT_SETTINGS, DailyNoteNavbarSettingTab } from './settings';
 import { FileOpenType } from './types';
-import { getDateFromFileName, getDailyNoteFile, hideChildren, showChildren, selectNavbarFromView } from './utils';
+import { getDateFromDailyNote, getDailyNoteFile, hideChildren, showChildren, selectNavbarFromView } from './utils';
 import DailyNoteNavbar from './dailyNoteNavbar/dailyNoteNavbar';
 
 /**
@@ -52,7 +52,7 @@ export default class DailyNoteNavbarPlugin extends Plugin {
 		const navbar = navbarId ? this.getNavbar(navbarId) : null;
 
 		// Check if file is a daily note file or a normal file
-		const fileDate = getDateFromFileName(activeFile.basename, this.settings.dailyNoteDateFormat);
+		const fileDate = getDateFromDailyNote(activeFile);
 		if (!fileDate.isValid()) {
 			if (navbar) {
 				this.removeNavbar(navbar.id);
@@ -79,6 +79,9 @@ export default class DailyNoteNavbarPlugin extends Plugin {
 
 	removeNavbar(id: string) {
 		const navbar = this.navbars[id];
+		if (!navbar) {
+			return;
+		}
 		navbar.parentEl.removeChild(navbar.containerEl);
 		delete this.navbars[id];
 	}
