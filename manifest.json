@@ -1,10 +1,10 @@
 {
-	"id": "daily-note-navbar-lha",
-	"name": "Daily Note Navbar (lha fork)",
+	"id": "daybar",
+	"name": "Daybar",
 	"version": "0.2.1",
 	"minAppVersion": "0.15.0",
 	"description": "Navigate between sequential daily notes with ease.",
-	"author": "afskylia (fork of Karsten F. Pedersen)",
+	"author": "afskylia",
 	"authorUrl": "https://github.com/afskylia",
 	"isDesktopOnly": false
 }
