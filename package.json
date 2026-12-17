@@ -5,9 +5,9 @@
 	"main": "main.js",
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
-		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+		"build": "tsc && node esbuild.config.mjs production",
 		"version": "node version-bump.mjs && git add manifest.json versions.json",
-		"lint": "eslint ."
+		"lint": "eslint . --max-warnings 0"
 	},
 	"keywords": [],
 	"author": "Laura Sønderskov Hansen",
@@ -19,8 +19,7 @@
 		"eslint-plugin-obsidianmd": "0.6.0",
 		"globals": "14.0.0",
 		"obsidian": "1.16.0",
-		"tslib": "2.9.1",
-		"typescript": "5.9.3",
+		"typescript": "6.0.3",
 		"typescript-eslint": "8.76.0"
 	},
 	"dependencies": {

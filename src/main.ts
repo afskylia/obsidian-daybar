@@ -21,7 +21,7 @@ type AppWithPluginInternals = App & {
  * This class is the actual Obsidian plugin.
  */
 export default class DailyNoteNavbarPlugin extends Plugin {
-	settings: DailyNoteNavbarSettings;
+	settings: DailyNoteNavbarSettings = { ...DEFAULT_SETTINGS };
 	navbars: Record<string, DailyNoteNavbar> = {};
 	nextNavbarId = 0;
 	dependencyNoticeShown = false;
@@ -33,8 +33,10 @@ export default class DailyNoteNavbarPlugin extends Plugin {
 			this.warnIfOriginalNavbarEnabled();
 			this.app.workspace.iterateAllLeaves(leaf => this.addDailyNoteNavbar(leaf));
 		});
-		this.registerEvent(this.app.workspace.on("active-leaf-change", (leaf: WorkspaceLeaf) => {
-			this.addDailyNoteNavbar(leaf);
+		this.registerEvent(this.app.workspace.on("active-leaf-change", leaf => {
+			if (leaf) {
+				this.addDailyNoteNavbar(leaf);
+			}
 		}));
 		this.registerEvent(this.app.workspace.on("css-change", () => this.rerenderNavbars()));
 		this.registerEvent(this.app.vault.on("create", () => this.rerenderNavbars()));
