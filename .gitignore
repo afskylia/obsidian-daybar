@@ -23,3 +23,6 @@ data.json
 
 # Environment
 .direnv/
+
+# Personal agent instructions
+CLAUDE.local.md
