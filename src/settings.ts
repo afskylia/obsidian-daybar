@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, Setting } from "obsidian";
+import { App, PluginSettingTab, SettingDefinitionItem } from "obsidian";
 import { FirstDayOfWeek, FIRST_DAY_OF_WEEK, FileOpenType, FILE_OPEN_TYPES, NavbarMode, NAVBAR_MODES } from "./types";
 import { toRecord } from "./utils";
 import DailyNoteBarPlugin from "./main";
@@ -47,172 +47,130 @@ export class DailyNoteNavbarSettingTab extends PluginSettingTab {
 		this.plugin = plugin;
 	}
 
-	display() {
-		const { containerEl } = this;
-		containerEl.empty();
+	getControlValue(key: keyof DailyNoteNavbarSettings): unknown {
+		const value = this.plugin.settings[key];
+		// The dropdown only works with strings
+		return key === "highlightValue" ? String(value) : value;
+	}
 
-		// First day of week
-		new Setting(containerEl)
-			.setName('First day of week')
-			.setDesc('The first day of the week in the navbar and calendar.')
-			.addDropdown(dropdown => dropdown
-				.addOptions(toRecord(FIRST_DAY_OF_WEEK.map((item) => item)))
-				.setValue(this.plugin.settings.firstDayOfWeek)
-				.onChange(async (value: FirstDayOfWeek) => {
-					this.plugin.settings.firstDayOfWeek = value;
-					await this.plugin.saveSettings();
-					this.plugin.rerenderNavbars();
-				}));
+	async setControlValue(key: keyof DailyNoteNavbarSettings, value: unknown) {
+		const settings: Record<keyof DailyNoteNavbarSettings, unknown> = this.plugin.settings;
+		if (key === "highlightValue") {
+			settings[key] = value === "true";
+		} else if (typeof value === "string" && value.trim() === "") {
+			settings[key] = DEFAULT_SETTINGS[key];
+		} else {
+			settings[key] = value;
+		}
+		await this.plugin.saveSettings();
+		this.plugin.rerenderNavbars();
+		this.refreshDomState();
+	}
 
-		// Tooltip date format
-		new Setting(containerEl)
-			.setName('Tooltip date format')
-			.setDesc('Format of the date shown when hovering a day in the navbar or calendar.')
-			.addText(text => text
-				.setPlaceholder(DEFAULT_SETTINGS.tooltipDateFormat)
-				.setValue(this.plugin.settings.tooltipDateFormat)
-				.onChange(async (value) => {
-					if (value.trim() === "") {
-						value = DEFAULT_SETTINGS.tooltipDateFormat;
-					}
-					this.plugin.settings.tooltipDateFormat = value;
-					await this.plugin.saveSettings();
-					this.plugin.rerenderNavbars();
-				}));
-
-		new Setting(containerEl).setName('Navbar').setHeading();
-
-		// Show weekdays
-		new Setting(containerEl)
-			.setName('Show weekday names')
-			.setDesc('Show "Mon 14" instead of just "14". Weekday names are hidden anyway when the navbar is narrow.')
-			.addToggle(toggle => toggle
-				.setValue(this.plugin.settings.showWeekdays)
-				.onChange(async value => {
-					this.plugin.settings.showWeekdays = value;
-					await this.plugin.saveSettings();
-					this.plugin.rerenderNavbars();
-				}));
-
-		// Navbar mode
-		new Setting(containerEl)
-			.setName('Navbar shows')
-			.setDesc('Calendar week: the week of the open note, with missing days greyed out. Existing notes: only days that have a daily note (plus today), across weeks.')
-			.addDropdown(dropdown => dropdown
-				.addOptions(toRecord(NAVBAR_MODES.map((item) => item)))
-				.setValue(this.plugin.settings.navbarMode)
-				.onChange(async (value: NavbarMode) => {
-					this.plugin.settings.navbarMode = value;
-					await this.plugin.saveSettings();
-					this.plugin.rerenderNavbars();
-					this.display();
-				}));
-
-		// Number of notes
-		new Setting(containerEl)
-			.setName('Number of notes')
-			.setDesc('How many daily notes to show in the navbar. Only used when the navbar shows existing notes.')
-			.addSlider(slider => slider
-				.setLimits(3, 15, 1)
-				.setDynamicTooltip()
-				.setValue(this.plugin.settings.noteCount)
-				.onChange(async value => {
-					this.plugin.settings.noteCount = value;
-					await this.plugin.saveSettings();
-					this.plugin.rerenderNavbars();
-				}))
-			.setDisabled(this.plugin.settings.navbarMode !== "Existing notes");
-
-		new Setting(containerEl).setName('Calendar').setHeading();
-
-		// Keep calendar open
-		new Setting(containerEl)
-			.setName('Keep calendar open')
-			.setDesc('Keep the calendar open after picking a day. It closes when you click outside it or press Esc.')
-			.addToggle(toggle => toggle
-				.setValue(this.plugin.settings.keepCalendarOpen)
-				.onChange(async value => {
-					this.plugin.settings.keepCalendarOpen = value;
-					await this.plugin.saveSettings();
-				}));
-
-		new Setting(containerEl).setName('Opening notes').setHeading();
-
-		// File open type
-		new Setting(containerEl)
-			.setName('Open in')
-			.setDesc('Where a note opens when you click a day. Ctrl/Cmd-click always opens a new tab.')
-			.addDropdown(dropdown => dropdown
-				.addOptions(toRecord(FILE_OPEN_TYPES.map((item) => item)))
-				.setValue(this.plugin.settings.defaultOpenType)
-				.onChange(async (value: FileOpenType) => {
-					this.plugin.settings.defaultOpenType = value;
-					await this.plugin.saveSettings();
-				}));
-
-		// Set active
-		new Setting(containerEl)
-			.setName('Open files as active')
-			.setDesc('When a note opens in a new tab, split or window, switch to it.')
-			.addToggle(toggle => toggle
-				.setValue(this.plugin.settings.setActive)
-				.onChange(async value => {
-					this.plugin.settings.setActive = value;
-					await this.plugin.saveSettings();
-				}));
-
-		// Confirm before creating notes
-		new Setting(containerEl)
-			.setName('Confirm before creating a note')
-			.setDesc('Ask before creating a daily note when you click a day that has none. The right-click menu never asks.')
-			.addToggle(toggle => toggle
-				.setValue(this.plugin.settings.confirmBeforeCreate)
-				.onChange(async value => {
-					this.plugin.settings.confirmBeforeCreate = value;
-					await this.plugin.saveSettings();
-				}));
-
-		new Setting(containerEl).setName('Highlighted days').setHeading();
-
-		// Highlight days
-		new Setting(containerEl)
-			.setName('Highlight days')
-			.setDesc('Highlight days whose daily note has a checkbox property with a certain value.')
-			.addToggle(toggle => toggle
-				.setValue(this.plugin.settings.highlightDays)
-				.onChange(async value => {
-					this.plugin.settings.highlightDays = value;
-					await this.plugin.saveSettings();
-					this.plugin.rerenderNavbars();
-					this.display();
-				}));
-
-		// Property name
-		new Setting(containerEl)
-			.setName('Property name')
-			.setDesc('The checkbox property to look at.')
-			.addText(text => text
-				.setPlaceholder(DEFAULT_SETTINGS.highlightProperty)
-				.setValue(this.plugin.settings.highlightProperty)
-				.onChange(async (value) => {
-					this.plugin.settings.highlightProperty = value.trim() || DEFAULT_SETTINGS.highlightProperty;
-					await this.plugin.saveSettings();
-					this.plugin.rerenderNavbars();
-				}))
-			.setDisabled(!this.plugin.settings.highlightDays);
-
-		// Property value
-		new Setting(containerEl)
-			.setName('Property value')
-			.setDesc('Highlight a day when the property has this value. False means unchecked, true means checked.')
-			.addDropdown(dropdown => dropdown
-				.addOptions({ "false": "false", "true": "true" })
-				.setValue(String(this.plugin.settings.highlightValue))
-				.onChange(async (value) => {
-					this.plugin.settings.highlightValue = value === "true";
-					await this.plugin.saveSettings();
-					this.plugin.rerenderNavbars();
-				}))
-			.setDisabled(!this.plugin.settings.highlightDays);
+	getSettingDefinitions(): SettingDefinitionItem<keyof DailyNoteNavbarSettings>[] {
+		const settings = this.plugin.settings;
+		return [
+			{
+				name: "First day of week",
+				desc: "The first day of the week in the navbar and calendar.",
+				control: { type: "dropdown", key: "firstDayOfWeek", options: toRecord([...FIRST_DAY_OF_WEEK]) },
+			},
+			{
+				name: "Tooltip date format",
+				desc: "Format of the date shown when hovering a day in the navbar or calendar.",
+				control: { type: "text", key: "tooltipDateFormat", placeholder: DEFAULT_SETTINGS.tooltipDateFormat },
+			},
+			{
+				type: "group",
+				heading: "Navbar",
+				items: [
+					{
+						name: "Show weekday names",
+						desc: 'Show "Mon 14" instead of just "14". Weekday names are hidden anyway when the navbar is narrow.',
+						control: { type: "toggle", key: "showWeekdays" },
+					},
+					{
+						name: "Navbar shows",
+						desc: "Calendar week: the week of the open note, with missing days greyed out. Existing notes: only days that have a daily note (plus today), across weeks.",
+						control: { type: "dropdown", key: "navbarMode", options: toRecord([...NAVBAR_MODES]) },
+					},
+					{
+						name: "Number of notes",
+						desc: "How many daily notes to show in the navbar. Only used when the navbar shows existing notes.",
+						control: {
+							type: "slider",
+							key: "noteCount",
+							min: 3,
+							max: 15,
+							step: 1,
+							disabled: () => settings.navbarMode !== "Existing notes",
+						},
+					},
+				],
+			},
+			{
+				type: "group",
+				heading: "Calendar",
+				items: [
+					{
+						name: "Keep calendar open",
+						desc: "Keep the calendar open after picking a day. It closes when you click outside it or press Esc.",
+						control: { type: "toggle", key: "keepCalendarOpen" },
+					},
+				],
+			},
+			{
+				type: "group",
+				heading: "Opening notes",
+				items: [
+					{
+						name: "Open in",
+						desc: "Where a note opens when you click a day. Ctrl/Cmd-click always opens a new tab.",
+						control: { type: "dropdown", key: "defaultOpenType", options: toRecord([...FILE_OPEN_TYPES]) },
+					},
+					{
+						name: "Open files as active",
+						desc: "When a note opens in a new tab, split or window, switch to it.",
+						control: { type: "toggle", key: "setActive" },
+					},
+					{
+						name: "Confirm before creating a note",
+						desc: "Ask before creating a daily note when you click a day that has none. The right-click menu never asks.",
+						control: { type: "toggle", key: "confirmBeforeCreate" },
+					},
+				],
+			},
+			{
+				type: "group",
+				heading: "Highlighted days",
+				items: [
+					{
+						name: "Highlight days",
+						desc: "Highlight days whose daily note has a checkbox property with a certain value.",
+						control: { type: "toggle", key: "highlightDays" },
+					},
+					{
+						name: "Property name",
+						desc: "The checkbox property to look at.",
+						control: {
+							type: "text",
+							key: "highlightProperty",
+							placeholder: DEFAULT_SETTINGS.highlightProperty,
+							disabled: () => !settings.highlightDays,
+						},
+					},
+					{
+						name: "Property value",
+						desc: "Highlight a day when the property has this value. False means unchecked, true means checked.",
+						control: {
+							type: "dropdown",
+							key: "highlightValue",
+							options: { "false": "false", "true": "true" },
+							disabled: () => !settings.highlightDays,
+						},
+					},
+				],
+			},
+		];
 	}
 }

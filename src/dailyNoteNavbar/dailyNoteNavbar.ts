@@ -127,14 +127,14 @@ export default class DailyNoteNavbar {
 	onDateClick(event: MouseEvent, date: moment.Moment) {
 		const paneType = Keymap.isModEvent(event);
 		if (paneType && paneType !== true) {
-			this.openDateWithConfirm(date, FILE_OPEN_TYPES_TO_PANE_TYPE[paneType]);
+			void this.openDateWithConfirm(date, FILE_OPEN_TYPES_TO_PANE_TYPE[paneType]);
 		} else if (event.type === "click") {
 			const openType = event.ctrlKey ? "New tab" : this.plugin.settings.defaultOpenType;
 			const isActive = this.date.format("YYYY-MM-DD") === date.format("YYYY-MM-DD");
 			if (isActive && openType === "Active") {
 				return;
 			}
-			this.openDateWithConfirm(date, openType);
+			void this.openDateWithConfirm(date, openType);
 		} else if (event.type === "auxclick") {
 			this.createContextMenu(event, date);
 		}
@@ -155,7 +155,12 @@ export default class DailyNoteNavbar {
 			}
 			this.closeCalendar();
 		}
-		this.plugin.openDailyNote(date, openType);
+		try {
+			await this.plugin.openDailyNote(date, openType);
+		} catch (error) {
+			console.error("Daybar: Couldn't open daily note", error);
+			new Notice(`Daybar: Couldn't open daily note. ${error instanceof Error ? error.message : String(error)}`);
+		}
 	}
 
 	getCalendarWeekDates() {
@@ -194,7 +199,7 @@ export default class DailyNoteNavbar {
 				.setIcon(itemValues.icon)
 				.setTitle(itemValues.title)
 				.onClick(async () => {
-					this.plugin.openDailyNote(date, openType as FileOpenType);
+					await this.plugin.openDailyNote(date, openType as FileOpenType);
 				}))
 		}
 
@@ -209,7 +214,7 @@ export default class DailyNoteNavbar {
 				const fileName = encodeURIComponent(dailyNote.path.slice(0, -extensionLength));
 				const vaultName = this.plugin.app.vault.getName();
 				const url = `obsidian://open?vault=${vaultName}&file=${fileName}`;
-					navigator.clipboard.writeText(url);
+				await navigator.clipboard.writeText(url);
 				new Notice("URL copied to your clipboard");
 			}));
 

@@ -1,6 +1,5 @@
 import { View, moment, TFile, normalizePath } from "obsidian";
 import { FirstDayOfWeek } from "./types";
-import DailyNoteNavbar from "./dailyNoteNavbar/dailyNoteNavbar";
 import { createDailyNote, getAllDailyNotes, getDailyNote, getDailyNoteSettings } from 'obsidian-daily-notes-interface';
 
 /**

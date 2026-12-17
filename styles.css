@@ -50,16 +50,14 @@
 	color: var(--text-on-accent);
 	background: var(--interactive-accent);
 }
-/* Today stands out while another date is open. !important beats the not-exists grey. */
+.daybar button.daybar__not-exists,
+.daybar__calendar button.daybar__not-exists {
+	color: var(--color-base-50);
+}
+/* Today stands out while another date is open, also when it has no note yet. */
 .daybar button.daybar__current:not(.daybar__active),
 .daybar__calendar button.daybar__current:not(.daybar__active) {
-	color: var(--interactive-accent) !important;
-}
-.daybar__not-exists {
-	color: var(--color-base-50) !important;
-}
-.daybar__not-exists:hover {
-	color: inherit;
+	color: var(--interactive-accent);
 }
 
 /* Days whose note has the highlight property set to the highlight value get a yellow background.

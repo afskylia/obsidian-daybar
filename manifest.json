@@ -2,7 +2,7 @@
 	"id": "daybar",
 	"name": "Daybar",
 	"version": "1.0.0",
-	"minAppVersion": "1.4.11",
+	"minAppVersion": "1.13.0",
 	"description": "Jump between daily notes from a bar in the note header, with a month calendar and highlights for notes you still need to go through.",
 	"author": "Laura Sønderskov Hansen",
 	"authorUrl": "https://github.com/afskylia",

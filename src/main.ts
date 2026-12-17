@@ -1,8 +1,21 @@
-import { Plugin, TFile, Notice, MarkdownView, WorkspaceLeaf } from 'obsidian';
+import { App, Plugin, TFile, Notice, MarkdownView, WorkspaceLeaf } from 'obsidian';
 import { DailyNoteNavbarSettings, DEFAULT_SETTINGS, DailyNoteNavbarSettingTab } from './settings';
 import { FileOpenType } from './types';
 import { getDateFromDailyNote, getDailyNoteFile, hideChildren, showChildren, selectNavbarFromView } from './utils';
 import DailyNoteNavbar from './dailyNoteNavbar/dailyNoteNavbar';
+
+/**
+ * The parts of Obsidian's undocumented plugin internals that Daybar reads.
+ */
+type AppWithPluginInternals = App & {
+	internalPlugins: {
+		plugins: Record<string, { enabled: boolean } | undefined>;
+	};
+	plugins: {
+		enabledPlugins: Set<string>;
+		getPlugin(id: string): { settings?: { daily?: { enabled?: boolean } } } | null;
+	};
+};
 
 /**
  * This class is the actual Obsidian plugin.
@@ -34,7 +47,7 @@ export default class DailyNoteNavbarPlugin extends Plugin {
 		}));
 	}
 
-	async addDailyNoteNavbar(leaf: WorkspaceLeaf) {
+	addDailyNoteNavbar(leaf: WorkspaceLeaf) {
 		if (!this.hasDependencies()) {
 			return;
 		}
@@ -116,7 +129,7 @@ export default class DailyNoteNavbarPlugin extends Plugin {
 
 	async openDailyNote(date: moment.Moment, openType: FileOpenType) {
 		const dailyNote = await getDailyNoteFile(date);
-		this.openFile(dailyNote, openType);
+		await this.openFile(dailyNote, openType);
 	}
 
 	async openFile(file: TFile, openType: FileOpenType) {
@@ -161,10 +174,9 @@ export default class DailyNoteNavbarPlugin extends Plugin {
 	}
 
 	hasDependencies() {
-		// @ts-ignore
-		const dailyNotesPlugin = this.app.internalPlugins.plugins["daily-notes"];
-		// @ts-ignore
-		const periodicNotes = this.app.plugins.getPlugin("periodic-notes");
+		const app = this.app as AppWithPluginInternals;
+		const dailyNotesPlugin = app.internalPlugins.plugins["daily-notes"];
+		const periodicNotes = app.plugins.getPlugin("periodic-notes");
 
 		if (!dailyNotesPlugin && !periodicNotes) {
 			this.showDependencyNotice("Daybar: Install Periodic Notes or Daily Notes");
@@ -185,8 +197,8 @@ export default class DailyNoteNavbarPlugin extends Plugin {
 	 * Daybar is a fork of the Daily Note Navbar plugin. Both put a navbar in the same spot in the note header.
 	 */
 	warnIfOriginalNavbarEnabled() {
-		// @ts-ignore
-		if (this.app.plugins.enabledPlugins.has("daily-note-navbar")) {
+		const app = this.app as AppWithPluginInternals;
+		if (app.plugins.enabledPlugins.has("daily-note-navbar")) {
 			new Notice("Daybar: The Daily Note Navbar plugin is also enabled. Both add a navbar to the note header, so disable one of them.", 10000);
 		}
 	}
@@ -202,7 +214,7 @@ export default class DailyNoteNavbarPlugin extends Plugin {
 	}
 
 	async loadSettings() {
-		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData() as Partial<DailyNoteNavbarSettings>);
 	}
 
 	async saveSettings() {
